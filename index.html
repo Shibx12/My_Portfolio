@@ -11,13 +11,10 @@
   <style>
     /* --- Shared Variables from Other Page --- */
     :root {
-      --glass-card-bg: rgba(255, 255, 255, 0.55);
       --glass-border: rgba(255, 255, 255, 0.8);
       --glass-highlight: rgba(255, 255, 255, 0.4);
       --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
       --text-main: #0f172a;
-      --text-muted: #64748b;
-      --accent: #007aff;
     }
 
     * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
@@ -40,48 +37,6 @@
       flex-direction: column;
       gap: 1.5rem;
     }
-
-    /* --- Glass Card Style Matched --- */
-    .card {
-      background: var(--glass-card-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 1.25rem;
-      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-highlight);
-      padding: 1.5rem;
-    }
-
-    /* --- Typography Matched --- */
-    h1 {
-      margin: 0;
-      font-size: 1rem;
-      letter-spacing: 0;
-      color: var(--text-main);
-    }
-    .subtitle {
-      margin: 0.35rem 0 1.5rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-
-    /* --- Button Styling (Updated to fit new theme) --- */
-    .signout-btn {
-      background: var(--accent);
-      border: none;
-      color: #fff;
-      font-weight: 600;
-      padding: 0.75rem 1.5rem;
-      border-radius: 0.85rem;
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-family: inherit;
-      transition: opacity 0.2s ease, transform 0.1s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .signout-btn:hover { opacity: 0.9; }
-    .signout-btn:active { transform: translateY(1px); }
 
     /* --- Performance Embed --- */
     .performance-embed-wrapper {
@@ -112,14 +67,6 @@
       .performance-embed-frame {
         min-height: 620px;
       }
-    }
-
-    /* Login Specific Utilities */
-    [hidden] { display: none !important; }
-    .error-msg {
-      color: #ef4444;
-      font-size: 0.9rem;
-      margin-top: 1rem;
     }
   </style>
 </head>

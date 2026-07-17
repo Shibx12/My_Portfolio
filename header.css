@@ -112,14 +112,34 @@ body:not([data-embed="true"]) .page-shell {
 
 .global-header__toggle:hover,
 .global-header__toggle:focus {
-  background: rgba(0, 0, 0, 0.04);
   transform: scale(1.02);
 }
 
-.global-header__chevron {
-  font-size: 0.7rem;
-  opacity: 0.5;
-  margin-top: 1px;
+.global-header__menu-icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--text-main);
+  background: rgba(15, 23, 42, 0.07);
+  transition: transform 0.2s var(--ease-apple);
+}
+
+.global-header__menu-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.global-header__toggle[aria-expanded="true"] .global-header__menu-icon {
+  transform: rotate(180deg);
 }
 
 /* --- The Dropdown --- */
@@ -130,7 +150,6 @@ body:not([data-embed="true"]) .page-shell {
   top: calc(100% + 12px);
   width: 220px;
   background: #ffffff;
-  background-color: #ffffff;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: 1px solid rgba(15, 23, 42, 0.08);

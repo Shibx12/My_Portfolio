@@ -42,7 +42,7 @@ export const requireProfile = (loginPath = ROUTES.login) => {
 };
 
 export const isDemoProfile = (profile = null) => {
-  const candidate = profile || getStoredProfile();
+  const candidate = profile?.demo || profile?.email ? profile : getStoredProfile();
   return Boolean(candidate?.demo === true || candidate?.email === DEMO_PROFILE.email);
 };
 
@@ -63,12 +63,8 @@ export const getUserId = () => {
 };
 
 export const clearSession = () => {
-  const profile = getStoredProfile();
   localStorage.removeItem(STORAGE_KEYS.profile);
   localStorage.removeItem(STORAGE_KEYS.accessToken);
-  if (isDemoProfile(profile)) {
-    localStorage.removeItem(PORTFOLIO_CACHE_KEYS.demo);
-  }
 };
 
 const revokeGoogleToken = () =>
@@ -113,10 +109,17 @@ export const wireHeaderMenu = () => {
   if (!dropdown || !menu || !toggle) return false;
   if (dropdown.dataset.bound === "true") return true;
 
-  const closeDropdown = () => dropdown.classList.add("hidden");
+  const closeDropdown = () => {
+    dropdown.classList.add("hidden");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Open account menu");
+  };
   const handleToggle = (event) => {
     event.stopPropagation();
     dropdown.classList.toggle("hidden");
+    const isOpen = !dropdown.classList.contains("hidden");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+    toggle.setAttribute("aria-label", isOpen ? "Close account menu" : "Open account menu");
   };
   const handleDocClick = (event) => {
     if (!menu.contains(event.target)) closeDropdown();

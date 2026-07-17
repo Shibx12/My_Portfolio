@@ -1266,6 +1266,14 @@
     const refreshPortfolioMarketData = async (rawData = {}, { profile = {}, persistRemote = false } = {}) => {
       const apiKey = getTwelveDataToken();
       if (!apiKey || !hasPortfolioData(rawData)) return rawData;
+      const isDemo = isDemoProfile(profile);
+      if (
+        isDemo &&
+        Number.isFinite(rawData.demoMarketDataSyncedAt) &&
+        Date.now() - rawData.demoMarketDataSyncedAt < 60_000
+      ) {
+        return rawData;
+      }
 
       const assetClasses = Array.isArray(rawData.assetClasses) ? rawData.assetClasses : [];
       let investments = Array.isArray(rawData.investments)
@@ -1296,11 +1304,13 @@
         console.error("Price history sync failed on performance page", error);
       }
 
-      try {
-        const pricesChanged = await refreshLatestApiPrices({ apiKey, investments, assetClasses });
-        changed = changed || pricesChanged;
-      } catch (error) {
-        console.error("Latest price refresh failed on performance page", error);
+      if (!isDemo) {
+        try {
+          const pricesChanged = await refreshLatestApiPrices({ apiKey, investments, assetClasses });
+          changed = changed || pricesChanged;
+        } catch (error) {
+          console.error("Latest price refresh failed on performance page", error);
+        }
       }
 
       if (!changed) return rawData;
