@@ -1,0 +1,2611 @@
+{
+  "generatedAt": "2026-04-29T20:19:10.891Z",
+  "source": "Yahoo Finance chart + fundamentals-timeseries endpoints used by yfinance data workflows",
+  "model": "Rt = β1·ForwardEarningsYield + β2·ROIC + β3·BusinessMomentum + ε",
+  "analysis": "Monthly cross-sectional OLS factor reward regression",
+  "universe": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "META",
+    "GOOGL",
+    "BRK.B",
+    "AVGO",
+    "TSLA",
+    "JPM",
+    "LLY",
+    "V",
+    "UNH",
+    "XOM",
+    "MA",
+    "COST",
+    "HD",
+    "NFLX",
+    "PG",
+    "JNJ",
+    "ABBV",
+    "BAC",
+    "KO",
+    "WMT",
+    "CRM",
+    "CVX",
+    "ORCL",
+    "MRK",
+    "CSCO",
+    "WFC",
+    "AMD",
+    "ACN",
+    "MCD",
+    "IBM",
+    "LIN",
+    "GE",
+    "TMO",
+    "ABT",
+    "DIS",
+    "PM",
+    "NOW",
+    "ISRG",
+    "INTU",
+    "CAT",
+    "QCOM",
+    "TXN",
+    "GS",
+    "VZ",
+    "AMGN",
+    "BKNG",
+    "AXP",
+    "SPGI",
+    "RTX",
+    "NEE",
+    "PFE",
+    "LOW",
+    "HON",
+    "UNP",
+    "TJX",
+    "MS",
+    "UBER",
+    "PGR",
+    "BLK",
+    "SYK",
+    "ETN",
+    "BSX",
+    "C",
+    "SCHW",
+    "DHR",
+    "AMAT",
+    "GILD",
+    "ADP",
+    "MDLZ",
+    "PANW",
+    "DE",
+    "LMT",
+    "SHW",
+    "CB",
+    "COP",
+    "PLD",
+    "UPS",
+    "MU",
+    "BA",
+    "BMY",
+    "SO",
+    "REGN",
+    "ELV",
+    "ADI",
+    "LRCX",
+    "KLAC",
+    "ANET",
+    "WM",
+    "MO",
+    "APH",
+    "SBUX",
+    "NKE",
+    "AMT",
+    "EQIX",
+    "HCA",
+    "ICE"
+  ],
+  "factors": [
+    {
+      "key": "forwardEarningsYield",
+      "beta": "β1",
+      "label": "Forward E/P",
+      "direction": 1
+    },
+    {
+      "key": "roic",
+      "beta": "β2",
+      "label": "ROIC",
+      "direction": 1
+    },
+    {
+      "key": "businessMomentum",
+      "beta": "β3",
+      "label": "Business Momentum",
+      "direction": 1
+    }
+  ],
+  "rows": [
+    {
+      "month": "2023-07",
+      "betas": {
+        "forwardEarningsYield": 0.011435122482064861,
+        "roic": 0.05051751821052354,
+        "businessMomentum": -0.0058741661635105455
+      },
+      "tStats": {
+        "forwardEarningsYield": 0.3968105735233744,
+        "roic": 1.6002120903346788,
+        "businessMomentum": -0.18533506581562637
+      },
+      "averageBeta": 0.01869282484302595,
+      "observations": 7,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.05051751821052354,
+        "absT": 1.6002120903346788,
+        "score": 0.08083874341418208
+      }
+    },
+    {
+      "month": "2023-08",
+      "betas": {
+        "forwardEarningsYield": 0.028088109228596884,
+        "roic": -0.014433302730978155,
+        "businessMomentum": 0.029720906544432667
+      },
+      "tStats": {
+        "forwardEarningsYield": 2.151979470351128,
+        "roic": -1.0779943407671224,
+        "businessMomentum": 2.212597581013021
+      },
+      "averageBeta": 0.014458571014017133,
+      "observations": 9,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.029720906544432667,
+        "absT": 2.212597581013021,
+        "score": 0.06576040592572578
+      }
+    },
+    {
+      "month": "2023-09",
+      "betas": {
+        "forwardEarningsYield": -0.01920646792398921,
+        "roic": -0.0033662140878791226,
+        "businessMomentum": 0.005909463886049421
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.7288696156606218,
+        "roic": -0.12451580241230155,
+        "businessMomentum": 0.2177858599337842
+      },
+      "averageBeta": -0.005554406041939637,
+      "observations": 10,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.005909463886049421,
+        "absT": 0.2177858599337842,
+        "score": 0.001286997674170915
+      }
+    },
+    {
+      "month": "2023-10",
+      "betas": {
+        "forwardEarningsYield": -0.014510533196326728,
+        "roic": -0.007206108464037338,
+        "businessMomentum": -0.012723898303832538
+      },
+      "tStats": {
+        "forwardEarningsYield": -1.052376508355617,
+        "roic": -0.5608420809753175,
+        "businessMomentum": -0.9148417574293058
+      },
+      "averageBeta": -0.011480179988065534,
+      "observations": 14,
+      "rewardedFactor": null
+    },
+    {
+      "month": "2023-11",
+      "betas": {
+        "forwardEarningsYield": -0.025769709514287913,
+        "roic": -0.006498905925606702,
+        "businessMomentum": -0.03631499023614231
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.8062920603512563,
+        "roic": -0.20725698331723197,
+        "businessMomentum": -1.1769226709283631
+      },
+      "averageBeta": -0.02286120189201231,
+      "observations": 18,
+      "rewardedFactor": null
+    },
+    {
+      "month": "2023-12",
+      "betas": {
+        "forwardEarningsYield": 0.01439222685796511,
+        "roic": -0.0022716418450287783,
+        "businessMomentum": -0.008854820799224939
+      },
+      "tStats": {
+        "forwardEarningsYield": 0.6263208100004412,
+        "roic": -0.1007615333367413,
+        "businessMomentum": -0.3991423031659561
+      },
+      "averageBeta": 0.0010885880712371311,
+      "observations": 18,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.01439222685796511,
+        "absT": 0.6263208100004412,
+        "score": 0.009014151183390811
+      }
+    },
+    {
+      "month": "2024-01",
+      "betas": {
+        "forwardEarningsYield": 0.0011687192607456676,
+        "roic": -0.010718694479067207,
+        "businessMomentum": 0.01543134268422009
+      },
+      "tStats": {
+        "forwardEarningsYield": 0.14638775660808287,
+        "roic": -1.320782700966453,
+        "businessMomentum": 1.8840788668768291
+      },
+      "averageBeta": 0.001960455821966183,
+      "observations": 78,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.01543134268422009,
+        "absT": 1.8840788668768291,
+        "score": 0.029073866638873434
+      }
+    },
+    {
+      "month": "2024-02",
+      "betas": {
+        "forwardEarningsYield": -0.01799891223897947,
+        "roic": 0.008970585956590525,
+        "businessMomentum": 0.011754129148177306
+      },
+      "tStats": {
+        "forwardEarningsYield": -1.9596548289781928,
+        "roic": 0.9288614376883765,
+        "businessMomentum": 1.2015517775942817
+      },
+      "averageBeta": 0.0009086009552627868,
+      "observations": 84,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.011754129148177306,
+        "absT": 1.2015517775942817,
+        "score": 0.014123194772065202
+      }
+    },
+    {
+      "month": "2024-03",
+      "betas": {
+        "forwardEarningsYield": 0.02553285379905801,
+        "roic": -0.003609754830203344,
+        "businessMomentum": 0.015827261549362447
+      },
+      "tStats": {
+        "forwardEarningsYield": 4.232120659823929,
+        "roic": -0.5690274108377241,
+        "businessMomentum": 2.463106392468764
+      },
+      "averageBeta": 0.012583453506072371,
+      "observations": 84,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.02553285379905801,
+        "absT": 4.232120659823929,
+        "score": 0.10805811806725729
+      }
+    },
+    {
+      "month": "2024-04",
+      "betas": {
+        "forwardEarningsYield": 0.0014908371887514397,
+        "roic": 0.005213760166143199,
+        "businessMomentum": -0.0015053781418587844
+      },
+      "tStats": {
+        "forwardEarningsYield": 0.18218339837689143,
+        "roic": 0.6059355450676444,
+        "businessMomentum": -0.17272010626917797
+      },
+      "averageBeta": 0.0017330730710119514,
+      "observations": 84,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.005213760166143199,
+        "absT": 0.6059355450676444,
+        "score": 0.003159202608123951
+      }
+    },
+    {
+      "month": "2024-05",
+      "betas": {
+        "forwardEarningsYield": -0.007766197724418211,
+        "roic": 0.006628814060240983,
+        "businessMomentum": 0.004969746646933569
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.8510051396541386,
+        "roic": 0.6908064365302363,
+        "businessMomentum": 0.5113010663708749
+      },
+      "averageBeta": 0.0012774543275854467,
+      "observations": 84,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.006628814060240983,
+        "absT": 0.6908064365302363,
+        "score": 0.0045792274193766
+      }
+    },
+    {
+      "month": "2024-06",
+      "betas": {
+        "forwardEarningsYield": -0.016846365565675855,
+        "roic": 0.011367177842169736,
+        "businessMomentum": -0.0006563796283190586
+      },
+      "tStats": {
+        "forwardEarningsYield": -2.197589647860308,
+        "roic": 1.4108358048936496,
+        "businessMomentum": -0.08036620125231318
+      },
+      "averageBeta": -0.0020451891172750592,
+      "observations": 84,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.011367177842169736,
+        "absT": 1.4108358048936496,
+        "score": 0.016037221500326798
+      }
+    },
+    {
+      "month": "2024-07",
+      "betas": {
+        "forwardEarningsYield": 0.01128019220523688,
+        "roic": -0.006875989407561566,
+        "businessMomentum": 0.0050254815612551275
+      },
+      "tStats": {
+        "forwardEarningsYield": 1.2501423624539028,
+        "roic": -0.7303016873101268,
+        "businessMomentum": 0.5283120098758906
+      },
+      "averageBeta": 0.0031432281196434805,
+      "observations": 84,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.01128019220523688,
+        "absT": 1.2501423624539028,
+        "score": 0.014101846132388931
+      }
+    },
+    {
+      "month": "2024-08",
+      "betas": {
+        "forwardEarningsYield": -0.0020335796865021726,
+        "roic": 0.0008100435870494914,
+        "businessMomentum": 0.014685906685395345
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.27133752937092925,
+        "roic": 0.10382958184424615,
+        "businessMomentum": 1.8588175577073063
+      },
+      "averageBeta": 0.004487456861980888,
+      "observations": 85,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.014685906685395345,
+        "absT": 1.8588175577073063,
+        "score": 0.027298421197663975
+      }
+    },
+    {
+      "month": "2024-09",
+      "betas": {
+        "forwardEarningsYield": -0.0021951704152532803,
+        "roic": -0.003485547670338808,
+        "businessMomentum": 0.01107172668055794
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.3342562688016072,
+        "roic": -0.5103206342816848,
+        "businessMomentum": 1.5982766797286179
+      },
+      "averageBeta": 0.0017970028649886172,
+      "observations": 85,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.01107172668055794,
+        "absT": 1.5982766797286179,
+        "score": 0.017695682557864897
+      }
+    },
+    {
+      "month": "2024-10",
+      "betas": {
+        "forwardEarningsYield": 0.010982084523469982,
+        "roic": 0.009164825182651146,
+        "businessMomentum": 0.014370451647967132
+      },
+      "tStats": {
+        "forwardEarningsYield": 1.557930700801608,
+        "roic": 1.2496776035889186,
+        "businessMomentum": 1.9458762287320759
+      },
+      "averageBeta": 0.011505787118029421,
+      "observations": 85,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.014370451647967132,
+        "absT": 1.9458762287320759,
+        "score": 0.027963120257922927
+      }
+    },
+    {
+      "month": "2024-11",
+      "betas": {
+        "forwardEarningsYield": -0.01298210942535859,
+        "roic": -0.0010926692374335755,
+        "businessMomentum": 0.013922542539576937
+      },
+      "tStats": {
+        "forwardEarningsYield": -1.3908766445817082,
+        "roic": -0.111687169177615,
+        "businessMomentum": 1.4151859342921873
+      },
+      "averageBeta": -0.00005074537440507657,
+      "observations": 85,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.013922542539576937,
+        "absT": 1.4151859342921873,
+        "score": 0.01970298637159391
+      }
+    },
+    {
+      "month": "2024-12",
+      "betas": {
+        "forwardEarningsYield": -0.016710853643268058,
+        "roic": 0.00555091606093344,
+        "businessMomentum": -0.020715361343476974
+      },
+      "tStats": {
+        "forwardEarningsYield": -1.8370940357667127,
+        "roic": 0.5821952124239299,
+        "businessMomentum": -2.160612406811609
+      },
+      "averageBeta": -0.010625099641937197,
+      "observations": 85,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.00555091606093344,
+        "absT": 0.5821952124239299,
+        "score": 0.0032317167552425486
+      }
+    },
+    {
+      "month": "2025-01",
+      "betas": {
+        "forwardEarningsYield": -0.0038063254305652737,
+        "roic": 0.003564556483624614,
+        "businessMomentum": -0.014023624767741678
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.44569443893126853,
+        "roic": 0.3935011617804595,
+        "businessMomentum": -1.554286258680732
+      },
+      "averageBeta": -0.004755131238227446,
+      "observations": 86,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.003564556483624614,
+        "absT": 0.3935011617804595,
+        "score": 0.001402657117538355
+      }
+    },
+    {
+      "month": "2025-02",
+      "betas": {
+        "forwardEarningsYield": 0.019173901830807274,
+        "roic": 0.0045698529420162394,
+        "businessMomentum": 0.007451241995357287
+      },
+      "tStats": {
+        "forwardEarningsYield": 2.090254793036256,
+        "roic": 0.4699653119475576,
+        "businessMomentum": 0.7657500309363205
+      },
+      "averageBeta": 0.010398332256060266,
+      "observations": 86,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.019173901830807274,
+        "absT": 2.090254793036256,
+        "score": 0.04007834020305155
+      }
+    },
+    {
+      "month": "2025-03",
+      "betas": {
+        "forwardEarningsYield": 0.04113256030174069,
+        "roic": -0.00928604479022474,
+        "businessMomentum": -0.0025009612144334275
+      },
+      "tStats": {
+        "forwardEarningsYield": 5.79569677989636,
+        "roic": -1.2341613036864245,
+        "businessMomentum": -0.33205706746800007
+      },
+      "averageBeta": 0.00978185143236084,
+      "observations": 86,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.04113256030174069,
+        "absT": 5.79569677989636,
+        "score": 0.23839184728969137
+      }
+    },
+    {
+      "month": "2025-04",
+      "betas": {
+        "forwardEarningsYield": -0.035326348123925315,
+        "roic": 0.00010782838306676486,
+        "businessMomentum": 0.01666983921544201
+      },
+      "tStats": {
+        "forwardEarningsYield": -4.5807605460354335,
+        "roic": 0.012915274294154185,
+        "businessMomentum": 1.983587020595142
+      },
+      "averageBeta": -0.00618289350847218,
+      "observations": 86,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.01666983921544201,
+        "absT": 1.983587020595142,
+        "score": 0.03306607670315868
+      }
+    },
+    {
+      "month": "2025-05",
+      "betas": {
+        "forwardEarningsYield": -0.02560486014317425,
+        "roic": 0.010363155327099392,
+        "businessMomentum": -0.005829859465036751
+      },
+      "tStats": {
+        "forwardEarningsYield": -2.411230885354979,
+        "roic": 0.9128241356902658,
+        "businessMomentum": -0.5098101565412256
+      },
+      "averageBeta": -0.007023854760370537,
+      "observations": 86,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.010363155327099392,
+        "absT": 0.9128241356902658,
+        "score": 0.009459738304483475
+      }
+    },
+    {
+      "month": "2025-06",
+      "betas": {
+        "forwardEarningsYield": 0.004837536713019645,
+        "roic": 0.005776930479133118,
+        "businessMomentum": -0.005218061865417158
+      },
+      "tStats": {
+        "forwardEarningsYield": 0.4877451207369458,
+        "roic": 0.5462332597093481,
+        "businessMomentum": -0.48866393955472004
+      },
+      "averageBeta": 0.0017988017755785353,
+      "observations": 86,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.005776930479133118,
+        "absT": 0.5462332597093481,
+        "score": 0.0031555515667311693
+      }
+    },
+    {
+      "month": "2025-07",
+      "betas": {
+        "forwardEarningsYield": -0.008075088465138148,
+        "roic": 0.00590358409002321,
+        "businessMomentum": 0.0016358340519912675
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.9029659542345151,
+        "roic": 0.6322926161443004,
+        "businessMomentum": 0.17445603992853273
+      },
+      "averageBeta": -0.00017855677437455674,
+      "observations": 87,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.00590358409002321,
+        "absT": 0.6322926161443004,
+        "score": 0.0037327926289086447
+      }
+    },
+    {
+      "month": "2025-08",
+      "betas": {
+        "forwardEarningsYield": 0.02339916102127018,
+        "roic": 0.012047646781045009,
+        "businessMomentum": -0.008655226486313082
+      },
+      "tStats": {
+        "forwardEarningsYield": 3.1626276841435215,
+        "roic": 1.6044974084340637,
+        "businessMomentum": -1.1469116235473436
+      },
+      "averageBeta": 0.008930527105334036,
+      "observations": 87,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.02339916102127018,
+        "absT": 3.1626276841435215,
+        "score": 0.07400283443160108
+      }
+    },
+    {
+      "month": "2025-09",
+      "betas": {
+        "forwardEarningsYield": 0.0029346228666683734,
+        "roic": 0.011161332487126556,
+        "businessMomentum": 0.010570707171410638
+      },
+      "tStats": {
+        "forwardEarningsYield": 0.26923793207902186,
+        "roic": 1.0214915370217956,
+        "businessMomentum": 0.9538538033722772
+      },
+      "averageBeta": 0.008222220841735189,
+      "observations": 88,
+      "rewardedFactor": {
+        "key": "roic",
+        "label": "ROIC",
+        "beta": 0.011161332487126556,
+        "absT": 1.0214915370217956,
+        "score": 0.011401206677486207
+      }
+    },
+    {
+      "month": "2025-10",
+      "betas": {
+        "forwardEarningsYield": -0.007112654122662165,
+        "roic": -0.014885772306353677,
+        "businessMomentum": 0.02097337958569801
+      },
+      "tStats": {
+        "forwardEarningsYield": -0.5792887503831533,
+        "roic": -1.2201347772381763,
+        "businessMomentum": 1.6941859933471348
+      },
+      "averageBeta": -0.0003416822811059435,
+      "observations": 88,
+      "rewardedFactor": {
+        "key": "businessMomentum",
+        "label": "Business Momentum",
+        "beta": 0.02097337958569801,
+        "absT": 1.6941859933471348,
+        "score": 0.035532805927242304
+      }
+    },
+    {
+      "month": "2025-11",
+      "betas": {
+        "forwardEarningsYield": 0.031156332217400547,
+        "roic": 0.0005052601865247468,
+        "businessMomentum": 0.0006797097205911932
+      },
+      "tStats": {
+        "forwardEarningsYield": 3.6088603749060457,
+        "roic": 0.057509818194212255,
+        "businessMomentum": 0.07732028145702842
+      },
+      "averageBeta": 0.010780434041505494,
+      "observations": 88,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.031156332217400547,
+        "absT": 3.6088603749060457,
+        "score": 0.11243885276678545
+      }
+    },
+    {
+      "month": "2025-12",
+      "betas": {
+        "forwardEarningsYield": 0.012282791594478239,
+        "roic": 0.006061731670362817,
+        "businessMomentum": 0.0015057011145794023
+      },
+      "tStats": {
+        "forwardEarningsYield": 2.201194427778766,
+        "roic": 1.0618485437107972,
+        "businessMomentum": 0.26424884411783706
+      },
+      "averageBeta": 0.00661674145980682,
+      "observations": 88,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.012282791594478239,
+        "absT": 2.201194427778766,
+        "score": 0.027036812415333362
+      }
+    },
+    {
+      "month": "2026-01",
+      "betas": {
+        "forwardEarningsYield": 0.02090471623430851,
+        "roic": 0.0011400194043806996,
+        "businessMomentum": 0.008336112037979748
+      },
+      "tStats": {
+        "forwardEarningsYield": 1.5726290420510778,
+        "roic": 0.08392383023508584,
+        "businessMomentum": 0.6171742894955652
+      },
+      "averageBeta": 0.010126949225556318,
+      "observations": 87,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.02090471623430851,
+        "absT": 1.5726290420510778,
+        "score": 0.03287536386591021
+      }
+    },
+    {
+      "month": "2026-02",
+      "betas": {
+        "forwardEarningsYield": 0.018765679952863937,
+        "roic": -0.006537643539098703,
+        "businessMomentum": -0.0016836957475864548
+      },
+      "tStats": {
+        "forwardEarningsYield": 1.845252159636544,
+        "roic": -0.6436861929261143,
+        "businessMomentum": -0.16689557760324725
+      },
+      "averageBeta": 0.0035147802220595933,
+      "observations": 87,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.018765679952863937,
+        "absT": 1.845252159636544,
+        "score": 0.03462741146007038
+      }
+    },
+    {
+      "month": "2026-03",
+      "betas": {
+        "forwardEarningsYield": 0.00652421637862523,
+        "roic": -0.002397966102294181,
+        "businessMomentum": -0.0007764303204831149
+      },
+      "tStats": {
+        "forwardEarningsYield": 0.7097398762408081,
+        "roic": -0.26000809369734,
+        "businessMomentum": -0.08480608608117507
+      },
+      "averageBeta": 0.0011166066519493116,
+      "observations": 87,
+      "rewardedFactor": {
+        "key": "forwardEarningsYield",
+        "label": "Forward E/P",
+        "beta": 0.00652421637862523,
+        "absT": 0.7097398762408081,
+        "score": 0.004630496525133724
+      }
+    }
+  ],
+  "stockRanking": {
+    "betaMonth": "2026-03",
+    "rankingMonth": "2026-03",
+    "method": "Latest beta dot t-1 z-scored stock factors",
+    "rows": [
+      {
+        "rank": 1,
+        "symbol": "PFE",
+        "score": 0.026176644721154538,
+        "rawFactors": {
+          "forwardEarningsYield": 0.11890040901740703,
+          "roic": 0.06774264309976934,
+          "businessMomentum": -0.005554681290683677
+        },
+        "zFactors": {
+          "forwardEarningsYield": 3.670404911418802,
+          "roic": -0.891470718334268,
+          "businessMomentum": -0.11902203674706784
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.023946515839265037,
+          "roic": 0.0021377165637534185,
+          "businessMomentum": 0.00009241231813607896
+        }
+      },
+      {
+        "rank": 2,
+        "symbol": "VZ",
+        "score": 0.01882016539772425,
+        "rawFactors": {
+          "forwardEarningsYield": 0.09799982360031752,
+          "roic": 0.08828724061111734,
+          "businessMomentum": -0.006415337567566806
+        },
+        "zFactors": {
+          "forwardEarningsYield": 2.5970275054656713,
+          "roic": -0.7402904890936477,
+          "businessMomentum": -0.13060349325931703
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.01694356938689936,
+          "roic": 0.0017751914986973473,
+          "businessMomentum": 0.00010140451212754586
+        }
+      },
+      {
+        "rank": 3,
+        "symbol": "MO",
+        "score": 0.01576779805667848,
+        "rawFactors": {
+          "forwardEarningsYield": 0.09709963393438006,
+          "roic": 0.3520453996875601,
+          "businessMomentum": -0.18859867144875264
+        },
+        "zFactors": {
+          "forwardEarningsYield": 2.5507970660206736,
+          "roic": 1.20060998029911,
+          "businessMomentum": -2.5821610026551913
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.01664195199668126,
+          "roic": -0.00287902203483335,
+          "businessMomentum": 0.0020048680948305717
+        }
+      },
+      {
+        "rank": 4,
+        "symbol": "ELV",
+        "score": 0.015364464529223139,
+        "rawFactors": {
+          "forwardEarningsYield": 0.08740036358551252,
+          "roic": 0.08487735394976732,
+          "businessMomentum": -0.009820970821009717
+        },
+        "zFactors": {
+          "forwardEarningsYield": 2.0526781167689956,
+          "roic": -0.7653826062238414,
+          "businessMomentum": -0.17643153690556676
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.013392116189469875,
+          "roic": 0.0018353615450103467,
+          "businessMomentum": 0.0001369867947429177
+        }
+      },
+      {
+        "rank": 5,
+        "symbol": "MRK",
+        "score": 0.014328290908423429,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0893000660820489,
+          "roic": 0.1906850207476543,
+          "businessMomentum": -0.02842433981217954
+        },
+        "zFactors": {
+          "forwardEarningsYield": 2.1502398690894657,
+          "roic": 0.013217573851926422,
+          "businessMomentum": -0.4267685352399386
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.014028630171886464,
+          "roic": -0.000031695294051489484,
+          "businessMomentum": 0.00033135603058845504
+        }
+      },
+      {
+        "rank": 6,
+        "symbol": "CB",
+        "score": 0.012870297554928217,
+        "rawFactors": {
+          "forwardEarningsYield": 0.08309996094301836,
+          "roic": 0.13472405618727518,
+          "businessMomentum": 0.006803331247923566
+        },
+        "zFactors": {
+          "forwardEarningsYield": 1.831825210458529,
+          "roic": -0.3985788337482361,
+          "businessMomentum": 0.04727406616643626
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.011951224040852144,
+          "roic": 0.0009557785324202181,
+          "businessMomentum": -0.00003670501834414608
+        }
+      },
+      {
+        "rank": 7,
+        "symbol": "UPS",
+        "score": 0.009795073804827015,
+        "rawFactors": {
+          "forwardEarningsYield": 0.07439977977665187,
+          "roic": 0.15767953610546662,
+          "businessMomentum": -0.01663874137730184
+        },
+        "zFactors": {
+          "forwardEarningsYield": 1.3850158170699114,
+          "roic": -0.22965779674842524,
+          "businessMomentum": -0.26817514620583616
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.009036142878382522,
+          "roic": 0.0005507116117302905,
+          "businessMomentum": 0.00020821931471420356
+        }
+      },
+      {
+        "rank": 8,
+        "symbol": "QCOM",
+        "score": 0.009770460355228217,
+        "rawFactors": {
+          "forwardEarningsYield": 0.07109998791300205,
+          "roic": 0.1491382662064037,
+          "businessMomentum": -0.10567885424933648
+        },
+        "zFactors": {
+          "forwardEarningsYield": 1.2155506102296472,
+          "roic": -0.2925098988951379,
+          "businessMomentum": -1.4663470793819662
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.007930515200308158,
+          "roic": 0.0007014288221360388,
+          "businessMomentum": 0.0011385163327840195
+        }
+      },
+      {
+        "rank": 9,
+        "symbol": "PGR",
+        "score": 0.008695030404868846,
+        "rawFactors": {
+          "forwardEarningsYield": 0.08229978519756063,
+          "roic": 0.316491317677316,
+          "businessMomentum": 0.07377636282671962
+        },
+        "zFactors": {
+          "forwardEarningsYield": 1.7907311191292141,
+          "roic": 0.9389804075718005,
+          "businessMomentum": 0.9484994142604766
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.011683117297136707,
+          "roic": -0.002251643188075552,
+          "businessMomentum": -0.0007364437041923086
+        }
+      },
+      {
+        "rank": 10,
+        "symbol": "COP",
+        "score": 0.00803605989638433,
+        "rawFactors": {
+          "forwardEarningsYield": 0.06629980773055758,
+          "roic": 0.10061085829724187,
+          "businessMomentum": -0.011656099099065939
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.9690309625968597,
+          "roic": -0.649605463707632,
+          "businessMomentum": -0.20112601589510762
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.006322167677569405,
+          "roic": 0.0015577318818359943,
+          "businessMomentum": 0.0001561603369789305
+        }
+      },
+      {
+        "rank": 11,
+        "symbol": "AMGN",
+        "score": 0.00668147072428396,
+        "rawFactors": {
+          "forwardEarningsYield": 0.06730018574851267,
+          "roic": 0.1593015407136583,
+          "businessMomentum": 0.05095202836077879
+        },
+        "zFactors": {
+          "forwardEarningsYield": 1.0204067083215314,
+          "roic": -0.2177220541104732,
+          "businessMomentum": 0.6413628207813361
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.006657354159290393,
+          "roic": 0.0005220901054787743,
+          "businessMomentum": -0.0004979735404852073
+        }
+      },
+      {
+        "rank": 12,
+        "symbol": "MDLZ",
+        "score": 0.006605628585480458,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05829985949733861,
+          "roic": 0.05687532538987435,
+          "businessMomentum": -0.05743329176606345
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.5581829642766444,
+          "roic": -0.9714393612685037,
+          "businessMomentum": -0.8171286877697443
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.003641706437803265,
+          "roic": 0.0023294786587561827,
+          "businessMomentum": 0.0006344434889210097
+        }
+      },
+      {
+        "rank": 13,
+        "symbol": "CRM",
+        "score": 0.006373258147602639,
+        "rawFactors": {
+          "forwardEarningsYield": 0.06149985855032533,
+          "roic": 0.09492492781350319,
+          "businessMomentum": 0.0031661839006499187
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.7225231783904017,
+          "roic": -0.6914461604408261,
+          "businessMomentum": -0.001669356385064344
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.004713897554391018,
+          "roic": 0.0016580644542985646,
+          "businessMomentum": 0.0000012961389130560429
+        }
+      },
+      {
+        "rank": 14,
+        "symbol": "ABBV",
+        "score": 0.006340250149121932,
+        "rawFactors": {
+          "forwardEarningsYield": 0.06140016946446772,
+          "roic": 0.0948106495300453,
+          "businessMomentum": 0.0033214966881880276
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.7174035125894528,
+          "roic": -0.6922870928115306,
+          "businessMomentum": 0.0004206165146662925
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0046804957469193794,
+          "roic": 0.0016600809816178358,
+          "businessMomentum": -3.265794152828403e-7
+        }
+      },
+      {
+        "rank": 15,
+        "symbol": "GILD",
+        "score": 0.006196299471514077,
+        "rawFactors": {
+          "forwardEarningsYield": 0.07159989976014033,
+          "roic": 0.19731246596357713,
+          "businessMomentum": 0.17107960945806736
+        },
+        "zFactors": {
+          "forwardEarningsYield": 1.2412242490765177,
+          "roic": 0.061986535447276905,
+          "businessMomentum": 2.2578645459977764
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.00809801557537182,
+          "roic": -0.00014864161080122668,
+          "businessMomentum": -0.0017530744930565163
+        }
+      },
+      {
+        "rank": 16,
+        "symbol": "XOM",
+        "score": 0.006097397627292757,
+        "rawFactors": {
+          "forwardEarningsYield": 0.06039996859201633,
+          "roic": 0.10181351197385746,
+          "businessMomentum": -0.01733739227178556
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.666036864408101,
+          "roic": -0.6407555722250955,
+          "businessMomentum": -0.27757657064093144
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.004345368619539524,
+          "roic": 0.0015365101420518898,
+          "businessMomentum": 0.0002155188657013424
+        }
+      },
+      {
+        "rank": 17,
+        "symbol": "MU",
+        "score": 0.005116663653036018,
+        "rawFactors": {
+          "forwardEarningsYield": 0.07770007770007771,
+          "roic": 0.3058260552034324,
+          "businessMomentum": 0.2867713943650251
+        },
+        "zFactors": {
+          "forwardEarningsYield": 1.5545070132841006,
+          "roic": 0.8604986157127733,
+          "businessMomentum": 3.814675797728605
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.010141940116755918,
+          "roic": -0.0020634465115502974,
+          "businessMomentum": -0.002961829952169603
+        }
+      },
+      {
+        "rank": 18,
+        "symbol": "DIS",
+        "score": 0.005030782951017553,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05829985949733861,
+          "roic": 0.08899146445240981,
+          "businessMomentum": 0.039056514375221174
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.5581829642766444,
+          "roic": -0.7351083616898619,
+          "businessMomentum": 0.4812903486284426
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.003641706437803265,
+          "roic": 0.0017627649328452993,
+          "businessMomentum": -0.0003736884196310118
+        }
+      },
+      {
+        "rank": 19,
+        "symbol": "BLK",
+        "score": 0.00488488350061989,
+        "rawFactors": {
+          "forwardEarningsYield": 0.056500048025040814,
+          "roic": 0.09685593021729856,
+          "businessMomentum": -0.017979833048381175
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.46575124857168226,
+          "roic": -0.677236615283822,
+          "businessMomentum": -0.2862216013177345
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.00303866192429652,
+          "roic": 0.0016239904466830502,
+          "businessMomentum": 0.00022223112964031894
+        }
+      },
+      {
+        "rank": 20,
+        "symbol": "HCA",
+        "score": 0.0044656952821375126,
+        "rawFactors": {
+          "forwardEarningsYield": 0.06439979392065945,
+          "roic": 0.23816696568243836,
+          "businessMomentum": 0.03681833194561812
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.8714532223639941,
+          "roic": 0.3626199564523227,
+          "businessMomentum": 0.4511721549067834
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.005685549386552906,
+          "roic": -0.000869550363588062,
+          "businessMomentum": -0.00035030374082733144
+        }
+      },
+      {
+        "rank": 21,
+        "symbol": "ABT",
+        "score": 0.00439217420328255,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05520012806429711,
+          "roic": 0.10156404803722058,
+          "businessMomentum": -0.02046067276596379
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.39899212735257555,
+          "roic": -0.6425912867046417,
+          "businessMomentum": -0.31960512279403835
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0026031109722161974,
+          "roic": 0.0015409121231473324,
+          "businessMomentum": 0.0002481511079190205
+        }
+      },
+      {
+        "rank": 22,
+        "symbol": "SO",
+        "score": 0.003983874892306117,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05260001893600682,
+          "roic": 0.0632802667966816,
+          "businessMomentum": -0.00010727293308042396
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.2654600594403872,
+          "roic": -0.9243077243688756,
+          "businessMomentum": -0.04571876261477225
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0017319188676718014,
+          "roic": 0.002216458591125237,
+          "businessMomentum": 0.00003549743350907907
+        }
+      },
+      {
+        "rank": 23,
+        "symbol": "CVX",
+        "score": 0.003939158052076503,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05089991041615767,
+          "roic": 0.05871024760903164,
+          "businessMomentum": -0.04262994952412323
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.17814872167362836,
+          "roic": -0.9579368352843524,
+          "businessMomentum": -0.6179269053440604
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0011622808077742337,
+          "roic": 0.002297100059150841,
+          "businessMomentum": 0.0004797771851514282
+        }
+      },
+      {
+        "rank": 24,
+        "symbol": "UNH",
+        "score": 0.003859712515097938,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05360004716804151,
+          "roic": 0.0944605598448458,
+          "businessMomentum": -0.00881398924065048
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.31681784144316366,
+          "roic": -0.6948632756174483,
+          "businessMomentum": -0.16288104794172442
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.00206698815018418,
+          "roic": 0.0016662585806597398,
+          "businessMomentum": 0.0001264657842540187
+        }
+      },
+      {
+        "rank": 25,
+        "symbol": "ORCL",
+        "score": 0.003841363325209986,
+        "rawFactors": {
+          "forwardEarningsYield": 0.055000055000055004,
+          "roic": 0.11815929466704024,
+          "businessMomentum": -0.0021856482718553283
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.38871710861928727,
+          "roic": -0.520472895803337,
+          "businessMomentum": -0.07368650566002673
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0025360745267057967,
+          "roic": 0.0012480763612992935,
+          "businessMomentum": 0.000057212437204895416
+        }
+      },
+      {
+        "rank": 26,
+        "symbol": "REGN",
+        "score": 0.003551037251008141,
+        "rawFactors": {
+          "forwardEarningsYield": 0.055000055000055004,
+          "roic": 0.13664981325021583,
+          "businessMomentum": -0.005626782988206763
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.38871710861928727,
+          "roic": -0.3844078871489513,
+          "businessMomentum": -0.11999227619892786
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0025360745267057967,
+          "roic": 0.0009217970828377122,
+          "businessMomentum": 0.000093165641464632
+        }
+      },
+      {
+        "rank": 27,
+        "symbol": "BSX",
+        "score": 0.0034776639944521974,
+        "rawFactors": {
+          "forwardEarningsYield": 0.055000055000055004,
+          "roic": 0.10965438344921162,
+          "businessMomentum": 0.04698851862953993
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.38871710861928727,
+          "roic": -0.5830574476239431,
+          "businessMomentum": 0.5880276894157018
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0025360745267057967,
+          "roic": 0.0013981519950923803,
+          "businessMomentum": -0.00045656252734597893
+        }
+      },
+      {
+        "rank": 28,
+        "symbol": "TMO",
+        "score": 0.0028144996920402097,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05039992339211644,
+          "roic": 0.08908755897962659,
+          "businessMomentum": -0.0023256492125929146
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.1524712220167631,
+          "roic": -0.7344012369751832,
+          "businessMomentum": -0.07557043406486948
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0009947552439507697,
+          "roic": 0.0017610692717494052,
+          "businessMomentum": 0.000058675176340034713
+        }
+      },
+      {
+        "rank": 29,
+        "symbol": "CSCO",
+        "score": 0.002232027778991331,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05279998310400541,
+          "roic": 0.1586962353785806,
+          "businessMomentum": 0.012829059379290852
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.2757294856620281,
+          "roic": -0.22217627616408456,
+          "businessMomentum": 0.1283595240693284
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0017989188264261142,
+          "roic": 0.0005327711789754254,
+          "businessMomentum": -0.00009966222641020876
+        }
+      },
+      {
+        "rank": 30,
+        "symbol": "IBM",
+        "score": 0.0018953835550689774,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05100011220024684,
+          "roic": 0.12593748427039814,
+          "businessMomentum": 0.04265590847518054
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.18329471777522874,
+          "roic": -0.46323602432590194,
+          "businessMomentum": 0.5297257430580198
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0011958543998246364,
+          "roic": 0.0011108242836950354,
+          "businessMomentum": -0.00041129512845069447
+        }
+      },
+      {
+        "rank": 31,
+        "symbol": "UNP",
+        "score": 0.0018300456098179995,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05169989246422367,
+          "roic": 0.16437711943706723,
+          "businessMomentum": 0.006430025587237959
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.2192328654153653,
+          "roic": -0.18037271424095577,
+          "businessMomentum": 0.04225066322250593
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0014303226512758672,
+          "roic": 0.0004325276545286068,
+          "businessMomentum": -0.00003280469598647444
+        }
+      },
+      {
+        "rank": 32,
+        "symbol": "DHR",
+        "score": 0.0014960622499482308,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04450002002500901,
+          "roic": 0.05448216024849372,
+          "businessMomentum": -0.006895349115450894
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.15052617471557164,
+          "roic": -0.9890497941078301,
+          "businessMomentum": -0.13706278835367197
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0009820653344911356,
+          "roic": 0.0023717078797516155,
+          "businessMomentum": 0.00010641970468775089
+        }
+      },
+      {
+        "rank": 33,
+        "symbol": "HON",
+        "score": 0.0014863501267707705,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0468000468000468,
+          "roic": 0.10256677127942887,
+          "businessMomentum": -0.013416257486343133
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.03240523579707717,
+          "roic": -0.6352126106542487,
+          "businessMomentum": -0.2248116594725258
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0002114187701405035,
+          "roic": 0.00152321830809868,
+          "businessMomentum": 0.0001745505888125941
+        }
+      },
+      {
+        "rank": 34,
+        "symbol": "UBER",
+        "score": 0.0014391162034155217,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05100011220024684,
+          "roic": 0.16612533943879454,
+          "businessMomentum": 0.018452583283115442
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.18329471777522874,
+          "roic": -0.16750819837598516,
+          "businessMomentum": 0.2040327042773458
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0011958543998246364,
+          "roic": 0.0004016789815619816,
+          "businessMomentum": -0.00015841717797109622
+        }
+      },
+      {
+        "rank": 35,
+        "symbol": "ICE",
+        "score": 0.0013033664059147775,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04589998393500562,
+          "roic": 0.08222300335806806,
+          "businessMomentum": 0.009591836037545445
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.07862916321313405,
+          "roic": -0.7849150079034759,
+          "businessMomentum": 0.08479769531158199
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0005129936744727256,
+          "roic": 0.0018821995821345044,
+          "businessMomentum": -0.00006583950174700113
+        }
+      },
+      {
+        "rank": 36,
+        "symbol": "PG",
+        "score": 0.0010379950709950867,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05080010160020321,
+          "roic": 0.19133678877515956,
+          "businessMomentum": 0.00785065968090981
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.1730229069740622,
+          "roic": 0.01801369797923159,
+          "businessMomentum": 0.0613674842085374
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0011288388835575263,
+          "roic": -0.00004319623713116254,
+          "businessMomentum": -0.00004764757543127719
+        }
+      },
+      {
+        "rank": 37,
+        "symbol": "BRK.B",
+        "score": 0.001036899125240978,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04379990451620815,
+          "roic": 0.08434101861945216,
+          "businessMomentum": -0.03582890769113781
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.18648153930022873,
+          "roic": -0.7693293030691849,
+          "businessMomentum": -0.5264084067955346
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0012166459130137969,
+          "roic": 0.001844825590261512,
+          "businessMomentum": 0.00040871944799326286
+        }
+      },
+      {
+        "rank": 38,
+        "symbol": "LMT",
+        "score": 0.0008158318775591308,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04970006013707277,
+          "roic": 0.20366818075484935,
+          "businessMomentum": -0.026989595759435187
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.11652881225983557,
+          "roic": 0.10875593156719589,
+          "businessMomentum": -0.4074618430105583
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0007602591855273638,
+          "roic": -0.0002607930373215614,
+          "businessMomentum": 0.0003163657293533285
+        }
+      },
+      {
+        "rank": 39,
+        "symbol": "NEE",
+        "score": 0.0006968213184817208,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0429000429000429,
+          "roic": 0.06183868441660141,
+          "businessMomentum": 0.005866955700360402
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.23269513131217703,
+          "roic": -0.9349158053774902,
+          "businessMomentum": 0.03467369018067099
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.001518153386933254,
+          "roic": 0.0022418964097942855,
+          "businessMomentum": -0.000026921704379310615
+        }
+      },
+      {
+        "rank": 40,
+        "symbol": "LOW",
+        "score": 0.0006787088575165101,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04940003655602705,
+          "roic": 0.2604858127448789,
+          "businessMomentum": -0.11944624368830492
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.10112070159111232,
+          "roic": 0.5268562435551659,
+          "businessMomentum": -1.651608520397708
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0006597333375388094,
+          "roic": -0.001263383412827335,
+          "businessMomentum": 0.0012823589328050356
+        }
+      },
+      {
+        "rank": 41,
+        "symbol": "NKE",
+        "score": 0.0005099063007137081,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03989993097311942,
+          "roic": 0.09883525799769836,
+          "businessMomentum": -0.13493753346363913
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.3867698757955117,
+          "roic": -0.662671461236979,
+          "businessMomentum": -1.8600676970407042
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0025233703584239234,
+          "roic": 0.001589063701004028,
+          "businessMomentum": 0.0014442129581336035
+        }
+      },
+      {
+        "rank": 42,
+        "symbol": "JNJ",
+        "score": -0.0000531541385797214,
+        "rawFactors": {
+          "forwardEarningsYield": 0.047200090624174,
+          "roic": 0.16094619390444598,
+          "businessMomentum": 0.04816389417000341
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.011860452307035597,
+          "roic": -0.20561964878141956,
+          "businessMomentum": 0.6038441786147781
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.00007738015719946504,
+          "roic": 0.0004930689477434791,
+          "businessMomentum": -0.0004688429291237355
+        }
+      },
+      {
+        "rank": 43,
+        "symbol": "SYK",
+        "score": -0.000061032363728949596,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04250002125001063,
+          "roic": 0.09620134695819303,
+          "businessMomentum": 0.007538763190883049
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.25323877602203526,
+          "roic": -0.6820534556777009,
+          "businessMomentum": 0.05717043628988426
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0016521845702259688,
+          "roic": 0.0016355410666677335,
+          "businessMomentum": -0.00004438886017071434
+        }
+      },
+      {
+        "rank": 44,
+        "symbol": "LIN",
+        "score": -0.0004115261297022919,
+        "rawFactors": {
+          "forwardEarningsYield": 0.042000042000042,
+          "roic": 0.11141841454870334,
+          "businessMomentum": -0.0006489657721829856
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.27891587643104615,
+          "roic": -0.5700765836346906,
+          "businessMomentum": -0.05300807453588315
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0018197075292700421,
+          "roic": 0.0013670243232676617,
+          "businessMomentum": 0.0000411570763000886
+        }
+      },
+      {
+        "rank": 45,
+        "symbol": "META",
+        "score": -0.0004732959459193645,
+        "rawFactors": {
+          "forwardEarningsYield": 0.045400065376094145,
+          "roic": 0.2220309039552045,
+          "businessMomentum": -0.0725149466253264
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.10430314675205782,
+          "roic": 0.24388054042742563,
+          "businessMomentum": -1.020075595352717
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0006804962983819266,
+          "roic": -0.0005848172689541523,
+          "businessMomentum": 0.0007920176214167143
+        }
+      },
+      {
+        "rank": 46,
+        "symbol": "AMT",
+        "score": -0.0005665548718422781,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04,
+          "roic": 0.0930268408191034,
+          "businessMomentum": -0.01888886268247561
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.3816306976172054,
+          "roic": -0.7054134930582453,
+          "businessMomentum": -0.29845399589659855
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.002489841247980344,
+          "roic": 0.0016915576444546038,
+          "businessMomentum": 0.00023172873168346227
+        }
+      },
+      {
+        "rank": 47,
+        "symbol": "KO",
+        "score": -0.0005908826170308557,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04629994027307705,
+          "roic": 0.18664718650151121,
+          "businessMomentum": 0.027357238531780986
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.0580888726860274,
+          "roic": -0.01649538142161242,
+          "businessMomentum": 0.3238585630888022
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.00037898437459405577,
+          "roic": 0.00003955536549343978,
+          "businessMomentum": -0.00025145360793023974
+        }
+      },
+      {
+        "rank": 48,
+        "symbol": "INTU",
+        "score": -0.0006619643632924294,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0464000519680582,
+          "roic": 0.1797520882454685,
+          "businessMomentum": 0.049016213623121696
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.052947503230577925,
+          "roic": -0.06723390450094538,
+          "businessMomentum": 0.6153134503158824
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0003454409677842488,
+          "roic": 0.00016122462391815118,
+          "businessMomentum": -0.00047774801942633175
+        }
+      },
+      {
+        "rank": 49,
+        "symbol": "PM",
+        "score": -0.0009744053467501451,
+        "rawFactors": {
+          "forwardEarningsYield": 0.05109992590510743,
+          "roic": 0.2993523265380635,
+          "businessMomentum": 0.02764792012108186
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.18842078355108163,
+          "roic": 0.8128607983677775,
+          "businessMomentum": 0.3277701318251523
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.001229297962117366,
+          "roic": -0.0019492126403697155,
+          "businessMomentum": -0.0002544906684977958
+        }
+      },
+      {
+        "rank": 50,
+        "symbol": "ETN",
+        "score": -0.0011025520087418058,
+        "rawFactors": {
+          "forwardEarningsYield": 0.042099945270071146,
+          "roic": 0.14634737062522335,
+          "businessMomentum": 0.009702368380573118
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.2737852109166517,
+          "roic": -0.31304708554561483,
+          "businessMomentum": 0.0862850783219145
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0017862339572877822,
+          "roic": 0.000750676299560371,
+          "businessMomentum": -0.00006699435101439474
+        }
+      },
+      {
+        "rank": 51,
+        "symbol": "CAT",
+        "score": -0.0015463823357107587,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0385000385000385,
+          "roic": 0.14161999991737637,
+          "businessMomentum": -0.05527958257503962
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.4586632185599824,
+          "roic": -0.34783408913246716,
+          "businessMomentum": -0.78814721164991
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0029924180828020007,
+          "roic": 0.000834094354962029,
+          "businessMomentum": 0.000611941392129213
+        }
+      },
+      {
+        "rank": 52,
+        "symbol": "NOW",
+        "score": -0.0015618470672222936,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04009992902312563,
+          "roic": 0.13419975406385926,
+          "businessMomentum": 0.010039647208265015
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.37649870951823483,
+          "roic": -0.4024369825956682,
+          "businessMomentum": 0.0908236847090803
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0024563590471701306,
+          "roic": 0.0009650302425739655,
+          "businessMomentum": -0.0000705182626261286
+        }
+      },
+      {
+        "rank": 53,
+        "symbol": "WM",
+        "score": -0.0016193135577339793,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03820001528000611,
+          "roic": 0.1042689257725128,
+          "businessMomentum": 0.0051616136747413555
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.47407131068838515,
+          "roic": -0.6226870741318008,
+          "businessMomentum": 0.025182226264841068
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0030929438098294924,
+          "roic": 0.001493182496104802,
+          "businessMomentum": -0.000019552244009288864
+        }
+      },
+      {
+        "rank": 54,
+        "symbol": "SPGI",
+        "score": -0.00196918466745003,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03799998480000608,
+          "roic": 0.1140371348877564,
+          "businessMomentum": 0.015735957332661088
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.48434414245119467,
+          "roic": -0.5508063720398206,
+          "businessMomentum": 0.1674763156814521
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.003159965987071276,
+          "roic": 0.0013208150090791273,
+          "businessMomentum": -0.0001300336894578812
+        }
+      },
+      {
+        "rank": 55,
+        "symbol": "MCD",
+        "score": -0.002456697086950568,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04329997791701126,
+          "roic": 0.25681993419580357,
+          "businessMomentum": -0.008783797477034283
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.2121559357587206,
+          "roic": 0.4998803751249685,
+          "businessMomentum": -0.16247477123551668
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.001384151230899607,
+          "roic": -0.001198696194751774,
+          "businessMomentum": 0.000126150338700813
+        }
+      },
+      {
+        "rank": 56,
+        "symbol": "RTX",
+        "score": -0.002470362540692687,
+        "rawFactors": {
+          "forwardEarningsYield": 0.035300014826006226,
+          "roic": 0.08701715470171763,
+          "businessMomentum": 0.022753000541506557
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.6230046971203318,
+          "roic": -0.7496365898791351,
+          "businessMomentum": 0.2619014456091955
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.004064617448912919,
+          "roic": 0.001797603131569571,
+          "businessMomentum": -0.00020334822334933873
+        }
+      },
+      {
+        "rank": 57,
+        "symbol": "SHW",
+        "score": -0.0024985081521627928,
+        "rawFactors": {
+          "forwardEarningsYield": 0.039499930875120964,
+          "roic": 0.18916348103739372,
+          "businessMomentum": -0.012380864661025448
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.4073124136719636,
+          "roic": 0.00202111589898549,
+          "businessMomentum": -0.21087885342486834
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.002657394320496,
+          "roic": -0.0000048465674145750355,
+          "businessMomentum": 0.00016373273574778234
+        }
+      },
+      {
+        "rank": 58,
+        "symbol": "HD",
+        "score": -0.002720317014864748,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04020003537603113,
+          "roic": 0.23316346403813953,
+          "businessMomentum": -0.04301116817784689
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.37135761441219656,
+          "roic": 0.3258010056223979,
+          "businessMomentum": -0.623056789803566
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.002422817430275246,
+          "roic": -0.000781259767575866,
+          "businessMomentum": 0.00048376018298636355
+        }
+      },
+      {
+        "rank": 59,
+        "symbol": "BKNG",
+        "score": -0.002940608898772133,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04940003655602705,
+          "roic": 0.507905494133096,
+          "businessMomentum": -0.19090357034080196
+        },
+        "zFactors": {
+          "forwardEarningsYield": 0.10112070159111232,
+          "roic": 2.347527791403739,
+          "businessMomentum": -2.6131769691918825
+        },
+        "contributions": {
+          "forwardEarningsYield": 0.0006597333375388094,
+          "roic": -0.005629292067979691,
+          "businessMomentum": 0.002028949831668748
+        }
+      },
+      {
+        "rank": 60,
+        "symbol": "DE",
+        "score": -0.0029919554253273212,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0317000415270544,
+          "roic": 0.08028966857694679,
+          "businessMomentum": -0.031410314627280084
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.8078861214449307,
+          "roic": -0.7991417161778694,
+          "businessMomentum": -0.4669494278873459
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005270823865595029,
+          "roic": 0.0019163147463237282,
+          "businessMomentum": 0.00036255369394397915
+        }
+      },
+      {
+        "rank": 61,
+        "symbol": "ADI",
+        "score": -0.0031352540326563313,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0325000325000325,
+          "roic": 0.07023972399196,
+          "businessMomentum": 0.024933351122968954
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.7668015193524438,
+          "roic": -0.8730956072372881,
+          "businessMomentum": 0.29124142269286113
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0050027790317139255,
+          "roic": 0.002093653670216971,
+          "businessMomentum": -0.0002261286711593765
+        }
+      },
+      {
+        "rank": 62,
+        "symbol": "SBUX",
+        "score": -0.0036368334454381403,
+        "rawFactors": {
+          "forwardEarningsYield": 0.02870000459200073,
+          "roic": 0.22184323190032323,
+          "businessMomentum": -0.3049665971151447
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.9619570146208937,
+          "roic": 0.24249952995674903,
+          "businessMomentum": -4.14807077026498
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0062760157103230645,
+          "roic": -0.0005815056526585565,
+          "businessMomentum": 0.0032206879175434803
+        }
+      },
+      {
+        "rank": 63,
+        "symbol": "AMD",
+        "score": -0.004403681447413503,
+        "rawFactors": {
+          "forwardEarningsYield": 0.028800018432011795,
+          "roic": 0.06449615680826323,
+          "businessMomentum": 0.037380723269597974
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.9568206706377864,
+          "roic": -0.9153604315060799,
+          "businessMomentum": 0.45873999683913635
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0062425050907822235,
+          "roic": 0.002195003286132954,
+          "businessMomentum": -0.00035617964276423374
+        }
+      },
+      {
+        "rank": 64,
+        "symbol": "TXN",
+        "score": -0.004826947859194744,
+        "rawFactors": {
+          "forwardEarningsYield": 0.0333000333000333,
+          "roic": 0.1898394171231841,
+          "businessMomentum": 0.010510999214443678
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.7257164125801158,
+          "roic": 0.006995083986963571,
+          "businessMomentum": 0.09716645232507816
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.004734730905192336,
+          "roic": -0.000016773974283439475,
+          "businessMomentum": -0.00007544297971896774
+        }
+      },
+      {
+        "rank": 65,
+        "symbol": "APH",
+        "score": -0.0052645822177579795,
+        "rawFactors": {
+          "forwardEarningsYield": 0.030300000303,
+          "roic": 0.1586724795087998,
+          "businessMomentum": 0.008827259637420926
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.8797871035137966,
+          "roic": -0.22235108697930187,
+          "businessMomentum": 0.07450914160416901
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005739921430447963,
+          "roic": 0.000533190369384631,
+          "businessMomentum": -0.00005785115669464673
+        }
+      },
+      {
+        "rank": 66,
+        "symbol": "GOOGL",
+        "score": -0.0057054309118694515,
+        "rawFactors": {
+          "forwardEarningsYield": 0.035700005712000916,
+          "roic": 0.2875249583011382,
+          "businessMomentum": 0.006575499355660819
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.6024626323386045,
+          "roic": 0.7258274923911606,
+          "businessMomentum": 0.044208236957707016
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.003930596573413194,
+          "roic": -0.0017405097228671907,
+          "businessMomentum": -0.00003432461558906594
+        }
+      },
+      {
+        "rank": 67,
+        "symbol": "ADP",
+        "score": -0.006413521613561151,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04250002125001063,
+          "roic": 0.44169166681020533,
+          "businessMomentum": 0.03204564319050862
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.25323877602203526,
+          "roic": 1.8602842915958584,
+          "businessMomentum": 0.38694827279675104
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0016521845702259688,
+          "roic": -0.004460898671877212,
+          "businessMomentum": -0.0003004383714579692
+        }
+      },
+      {
+        "rank": 68,
+        "symbol": "PLD",
+        "score": -0.006472163379994783,
+        "rawFactors": {
+          "forwardEarningsYield": 0.020599995468000995,
+          "roic": 0.05086902381222779,
+          "businessMomentum": -0.0045940454836138
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.3779437732791713,
+          "roic": -1.0156375524910548,
+          "businessMomentum": -0.10609520158358018
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.00899000333445262,
+          "roic": 0.0024354644230905765,
+          "businessMomentum": 0.00008237553136725984
+        }
+      },
+      {
+        "rank": 69,
+        "symbol": "EQIX",
+        "score": -0.006579226475329311,
+        "rawFactors": {
+          "forwardEarningsYield": 0.021099984386011555,
+          "roic": 0.05501042943742001,
+          "businessMomentum": 0.01469287606149143
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.352266176354988,
+          "roic": -0.9851624530665408,
+          "businessMomentum": 0.1534400497466445
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.008822477136036126,
+          "roic": 0.0023623861677065467,
+          "businessMomentum": -0.00011913550699973228
+        }
+      },
+      {
+        "rank": 70,
+        "symbol": "MSFT",
+        "score": -0.006819630064475319,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03290003980904817,
+          "roic": 0.28161121208147083,
+          "businessMomentum": 0.033412582350148906
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.746258611144597,
+          "roic": 0.6823103824226477,
+          "businessMomentum": 0.40534254569928185
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.004868752653519696,
+          "roic": -0.0016361571682928886,
+          "businessMomentum": -0.00031472024266273506
+        }
+      },
+      {
+        "rank": 71,
+        "symbol": "WMT",
+        "score": -0.006938827426345989,
+        "rawFactors": {
+          "forwardEarningsYield": 0.025499991075003125,
+          "roic": 0.1688973505931528,
+          "businessMomentum": -0.0021288985795027693
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.1262979715531976,
+          "roic": -0.1471099753617859,
+          "businessMomentum": -0.07292285109580872
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.007348211673219745,
+          "roic": 0.00035276473422689476,
+          "businessMomentum": 0.00005661951264686123
+        }
+      },
+      {
+        "rank": 72,
+        "symbol": "AVGO",
+        "score": -0.007112071187618266,
+        "rawFactors": {
+          "forwardEarningsYield": 0.030300000303,
+          "roic": 0.19223731603921027,
+          "businessMomentum": 0.12896545720312513
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.8797871035137966,
+          "roic": 0.02464035095412758,
+          "businessMomentum": 1.691153727763557
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005739921430447963,
+          "roic": -0.00005908672633663002,
+          "businessMomentum": -0.001313063030833673
+        }
+      },
+      {
+        "rank": 73,
+        "symbol": "AMAT",
+        "score": -0.007417191657186033,
+        "rawFactors": {
+          "forwardEarningsYield": 0.029900014352006888,
+          "roic": 0.2853049258282475,
+          "businessMomentum": -0.011840268858282044
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.9003289148519439,
+          "roic": 0.7094910799602112,
+          "businessMomentum": -0.20360430381854813
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005873940652426933,
+          "roic": -0.001701335559624677,
+          "businessMomentum": 0.00015808455486557684
+        }
+      },
+      {
+        "rank": 74,
+        "symbol": "PANW",
+        "score": -0.007552559379902106,
+        "rawFactors": {
+          "forwardEarningsYield": 0.021799980816016883,
+          "roic": 0.1364666472341768,
+          "businessMomentum": -0.007271321531653746
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.3163169272205013,
+          "roic": -0.3857557393168302,
+          "businessMomentum": -0.14212207660266696
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.00858793645603363,
+          "roic": 0.0009250291866471895,
+          "businessMomentum": 0.00011034788948433451
+        }
+      },
+      {
+        "rank": 75,
+        "symbol": "NFLX",
+        "score": -0.007734968986083619,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03280000524800084,
+          "roic": 0.30965650249941384,
+          "businessMomentum": 0.07044726796430836
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.7513960192841243,
+          "roic": 0.8886854857636819,
+          "businessMomentum": 0.9037013126143721
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.004902270215847283,
+          "roic": -0.0021310376704621473,
+          "businessMomentum": -0.0007016610997741886
+        }
+      },
+      {
+        "rank": 76,
+        "symbol": "ISRG",
+        "score": -0.008335926593569602,
+        "rawFactors": {
+          "forwardEarningsYield": 0.021700023219024842,
+          "roic": 0.15434548708395107,
+          "businessMomentum": 0.034304763241270325
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.3214503827684447,
+          "roic": -0.25419185223886614,
+          "businessMomentum": 0.4173482144768368
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.008621428230798468,
+          "roic": 0.0006095434451481723,
+          "businessMomentum": -0.0003240418079193062
+        }
+      },
+      {
+        "rank": 77,
+        "symbol": "ANET",
+        "score": -0.008627923805382857,
+        "rawFactors": {
+          "forwardEarningsYield": 0.025299994687001115,
+          "roic": 0.2575627575855807,
+          "businessMomentum": 0.0033761402283201125
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.1365690524760346,
+          "roic": 0.5053465425828501,
+          "businessMomentum": 0.0011559295550904692
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.007415222427602704,
+          "roic": -0.0012118038790252374,
+          "businessMomentum": -8.974987549147975e-7
+        }
+      },
+      {
+        "rank": 78,
+        "symbol": "GE",
+        "score": -0.008659159357623292,
+        "rawFactors": {
+          "forwardEarningsYield": 0.026200026724027256,
+          "roic": 0.24691098772044123,
+          "businessMomentum": 0.05321873242941716
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.0903467082737561,
+          "roic": 0.42696403792971027,
+          "businessMomentum": 0.6718648171092364
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.007113657852499746,
+          "roic": -0.0010238452898540921,
+          "businessMomentum": -0.0005216562152694539
+        }
+      },
+      {
+        "rank": 79,
+        "symbol": "TJX",
+        "score": -0.00910239569967411,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03430002229501449,
+          "roic": 0.4249713020069391,
+          "businessMomentum": 0.05467446688569766
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.6743606456484895,
+          "roic": 1.737245201511551,
+          "businessMomentum": 0.6914539675652723
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.00439967476944016,
+          "roic": -0.004165855104597923,
+          "businessMomentum": -0.0005368658256360258
+        }
+      },
+      {
+        "rank": 80,
+        "symbol": "LLY",
+        "score": -0.009259513810273321,
+        "rawFactors": {
+          "forwardEarningsYield": 0.030499986275006174,
+          "roic": 0.3450347055886679,
+          "businessMomentum": 0.08285392186854318
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.8695165575183011,
+          "roic": 1.1490208294081783,
+          "businessMomentum": 1.070651960060744
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005672914166046728,
+          "roic": -0.0027553129997507564,
+          "businessMomentum": -0.0008312866444758387
+        }
+      },
+      {
+        "rank": 81,
+        "symbol": "COST",
+        "score": -0.00973197638428111,
+        "rawFactors": {
+          "forwardEarningsYield": 0.020100017688015566,
+          "roic": 0.22927321693456926,
+          "businessMomentum": -0.009933529204219638
+        },
+        "zFactors": {
+          "forwardEarningsYield": -1.4036207981952369,
+          "roic": 0.297174090512693,
+          "businessMomentum": -0.17794618340876284
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.009157525800964383,
+          "roic": -0.0007126133955295406,
+          "businessMomentum": 0.00013816281221281287
+        }
+      },
+      {
+        "rank": 82,
+        "symbol": "NVDA",
+        "score": -0.010776490759896274,
+        "rawFactors": {
+          "forwardEarningsYield": 0.04009992902312563,
+          "roic": 0.7256643418149707,
+          "businessMomentum": -0.10693886576840772
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.37649870951823483,
+          "roic": 3.9499360397782817,
+          "businessMomentum": -1.4833024761007403
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.0024563590471701306,
+          "roic": -0.00947181272961844,
+          "businessMomentum": 0.0011516810168922956
+        }
+      },
+      {
+        "rank": 83,
+        "symbol": "TSLA",
+        "score": -0.010958461574778663,
+        "rawFactors": {
+          "forwardEarningsYield": 0.005600000896000143,
+          "roic": 0.04478217965719259,
+          "businessMomentum": -0.045959625857950055
+        },
+        "zFactors": {
+          "forwardEarningsYield": -2.1482884761524463,
+          "roic": -1.0604284272795177,
+          "businessMomentum": -0.6627328315841327
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.014015898862125628,
+          "roic": 0.0025428714225254135,
+          "businessMomentum": 0.0005145658648215503
+        }
+      },
+      {
+        "rank": 84,
+        "symbol": "KLAC",
+        "score": -0.011199600191068365,
+        "rawFactors": {
+          "forwardEarningsYield": 0.029900014352006888,
+          "roic": 0.4234445852881868,
+          "businessMomentum": 0.11687532375875875
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.9003289148519439,
+          "roic": 1.7260106478339248,
+          "businessMomentum": 1.528462350875786
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005873940652426933,
+          "roic": -0.004138915025704571,
+          "businessMomentum": -0.0011867445129368618
+        }
+      },
+      {
+        "rank": 85,
+        "symbol": "MA",
+        "score": -0.01216851842679138,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03340002204401455,
+          "roic": 0.5815799809593327,
+          "businessMomentum": 0.05477873742421402
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.72058135743705,
+          "roic": 2.889671574041645,
+          "businessMomentum": 0.6928570883462064
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.004701228694322803,
+          "roic": -0.006929334481314935,
+          "businessMomentum": -0.0005379552511536429
+        }
+      },
+      {
+        "rank": 86,
+        "symbol": "LRCX",
+        "score": -0.01234300471520351,
+        "rawFactors": {
+          "forwardEarningsYield": 0.03180004134005374,
+          "roic": 0.4788278826297005,
+          "businessMomentum": 0.19370741360994959
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.8027504978376957,
+          "roic": 2.1335562122367637,
+          "businessMomentum": 2.562356521239946
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005237317945942252,
+          "roic": -0.0051161954742829285,
+          "businessMomentum": -0.0019894912949783307
+        }
+      },
+      {
+        "rank": 87,
+        "symbol": "AAPL",
+        "score": -0.014888208191610821,
+        "rawFactors": {
+          "forwardEarningsYield": 0.030499986275006174,
+          "roic": 0.6587208045308812,
+          "businessMomentum": 0.09179953258550733
+        },
+        "zFactors": {
+          "forwardEarningsYield": -0.8695165575183011,
+          "roic": 3.457322869469323,
+          "businessMomentum": 1.1910289378122223
+        },
+        "contributions": {
+          "forwardEarningsYield": -0.005672914166046728,
+          "roic": -0.008290543045673886,
+          "businessMomentum": -0.0009247509798902077
+        }
+      }
+    ]
+  },
+  "summary": {
+    "observations": 2388,
+    "endMonth": "2026-03",
+    "method": "monthlyCrossSection",
+    "regression": "Each month regresses that month's stock returns on prior-month known z-scored factors.",
+    "averageBetas": {
+      "forwardEarningsYield": 0.002107166334471116,
+      "roic": 0.002023008602563617,
+      "businessMomentum": 0.0025811706055636585
+    },
+    "latestRewardedFactor": {
+      "key": "forwardEarningsYield",
+      "label": "Forward E/P",
+      "beta": 0.00652421637862523,
+      "absT": 0.7097398762408081,
+      "score": 0.004630496525133724
+    },
+    "rankingMonth": "2026-03"
+  },
+  "errors": []
+}

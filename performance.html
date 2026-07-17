@@ -1,0 +1,3998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Performance</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+  <link rel="stylesheet" href="header.css?v=9" />
+
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-card: rgba(255, 255, 255, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.8);
+      --text-main: #1d1d1f; 
+      --text-muted: #86868b;
+      --gain: #34c759;
+      --loss: #ff3b30;
+      --ease: cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body {
+      font-family: "Inter", sans-serif;
+      font-size: 0.88rem;
+      margin: 0;
+      color: var(--text-main);
+      min-height: 100vh;
+      background: #f5f5f7;
+      padding-bottom: 4rem;
+      overflow-x: hidden;
+    }
+
+    .page-shell {
+      width: 85vw;
+      margin: 2rem auto 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* --- HERO --- */
+    .hero-card {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      height: auto;
+      min-height: unset;
+      display: flex;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-align: center;
+    }
+
+    .hero-group { 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      min-width: 0;
+    }
+    .hero-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-inline: auto;
+      min-width: 0;
+      width: 100%;
+      text-align: center;
+    }
+
+    .hero-label {
+      display: none;
+    }
+    
+    .hero-date {
+      display: none;
+    }
+
+    .hero-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.28rem;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .hero-metric-label {
+      display: none;
+    }
+
+    .hero-value {
+      font-size: 1rem; font-weight: 800; letter-spacing: 0;
+      font-variant-numeric: tabular-nums; 
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .hero-profit {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .hero-profit.neutral { color: var(--text-main); }
+    .hero-profit.up { color: var(--gain); }
+    .hero-profit.down { color: var(--loss); }
+
+    .hero-delta {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 0;
+      margin-left: 0;
+      background: transparent;
+      white-space: nowrap;
+      line-height: 1;
+      height: auto;
+    }
+    .hero-delta.neutral { color: var(--text-main); background: transparent; }
+    .hero-delta.up { color: var(--gain); background: transparent; }
+    .hero-delta.down { color: var(--loss); background: transparent; }
+
+    /* --- CHART CARDS --- */
+    .chart-card, .stack-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.5rem;
+      padding: 1.5rem;
+      position: relative;
+      display: block;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .composition-body {
+      display: flex;
+      gap: 1.25rem;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .donut-shell {
+      flex: 0 0 320px;
+      max-width: 360px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+      margin-inline: auto;
+      overflow: visible;
+    }
+
+    .donut-shell canvas {
+      width: 260px !important;
+      height: 260px !important;
+      max-width: 100%;
+    }
+
+    .donut-center {
+      position: absolute;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+    .donut-center strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .legend-panel {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .legend-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .legend-title { font-weight: 700; font-size: 1rem; }
+    .legend-subtitle { color: var(--text-muted); font-size: 0.85rem; }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.75);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+      color: var(--text-main);
+    }
+    .legend-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+      border-color: rgba(0,0,0,0.06);
+    }
+    .legend-item:active { transform: translateY(0); }
+    .legend-item.legend-leaf { cursor: default; }
+    .legend-item.legend-leaf:hover {
+      transform: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+    .legend-item.legend-leaf .legend-meta {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.2rem;
+    }
+
+    .holdings-card .legend-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.65rem 1rem;
+    }
+    .holdings-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      grid-template-areas: "dot name meta";
+      align-items: center;
+      gap: 0.35rem 0.75rem;
+      padding: 0.65rem 0.8rem;
+      cursor: pointer;
+      overflow: hidden;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      transition: none;
+    }
+    .holdings-row::before {
+      content: "";
+      position: absolute;
+      inset: 8px 0 8px auto;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--holding-accent, transparent);
+      opacity: 0;
+      transition: opacity 0.22s var(--ease);
+    }
+    .holdings-row:hover,
+    .holdings-row.is-active {
+      transform: none;
+      border: none;
+      box-shadow: none;
+      background: rgba(255,255,255,0.75);
+    }
+    .holdings-row:hover::before,
+    .holdings-row.is-active::before {
+      opacity: 1;
+    }
+    .holdings-row .legend-dot { grid-area: dot; width: 10px; height: 10px; }
+    .holdings-row .legend-name {
+      grid-area: name;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .holdings-row .legend-meta {
+      grid-area: meta;
+      margin-left: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.65rem;
+      justify-content: flex-end;
+      white-space: nowrap;
+    }
+    .holdings-row .legend-pct { color: var(--text-muted); font-weight: 700; }
+    .holdings-row .legend-value { font-weight: 700; }
+    .holdings-row.is-excluded {
+      opacity: 0.46;
+    }
+    .holdings-row.is-excluded .legend-dot {
+      background: transparent !important;
+    }
+    .holdings-row.is-excluded .legend-pct {
+      color: var(--text-muted);
+    }
+    .holdings-row .legend-shares {
+      display: inline;
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .holdings-pnl-chart {
+      position: relative;
+      width: 100%;
+      height: 310px;
+    }
+    .holdings-pnl-empty {
+      padding: 1rem 0.5rem 0;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stock-ranking-chart {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+    .stock-ranking-table {
+      min-width: 760px;
+    }
+    .stock-ranking-table th:first-child,
+    .stock-ranking-table td:first-child {
+      box-shadow: none;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.06);
+      transition: transform 0.16s ease;
+    }
+    .legend-name { font-weight: 700; font-size: 0.86rem; color: var(--text-main); }
+    .legend-meta {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+    .legend-pct { color: var(--text-main); font-size: 0.86rem; font-weight: 700; }
+    .legend-value { font-weight: 700; font-size: 0.86rem; color: var(--text-main); }
+    .legend-shares { display: block; text-align: right; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+
+    .legend-empty {
+      padding: 0.75rem 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .legend-back {
+      background: rgba(0,0,0,0.06);
+      color: var(--text-main);
+      border: none;
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+    .legend-back.hidden { display: none; }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem; gap: 1rem;
+    }
+
+    h2, h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+
+    .range-pills {
+      background: rgba(0,0,0,0.05); padding: 0.25rem;
+      border-radius: 999px; display: flex; gap: 0.25rem;
+    }
+
+    .pill {
+      background: transparent; border: none; padding: 0.4rem 0.8rem;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; transition: all 0.2s var(--ease);
+    }
+    .pill:hover { color: var(--text-main); }
+    .pill.active { background: #fff; color: var(--text-main); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+    .chart-container {
+      position: relative; height: 350px; width: 100%;
+      cursor: crosshair; touch-action: pan-y; 
+      -webkit-user-select: none; user-select: none;
+    }
+    
+    .stack-chart-container {
+      position: relative; height: 350px; width: 100%;
+      touch-action: pan-y;
+    }
+    .class-rankings {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+      width: max-content;
+    }
+    .class-ranking-badge {
+      position: absolute;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.24rem;
+      min-height: 17px;
+      padding: 0.1rem 0.34rem;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: none;
+      font-variant-numeric: tabular-nums;
+      transition:
+        transform 220ms var(--ease),
+        opacity 180ms var(--ease),
+        background-color 180ms var(--ease),
+        border-color 180ms var(--ease);
+      will-change: transform, opacity;
+    }
+    .class-ranking-ticker {
+      text-transform: uppercase;
+    }
+    .class-ranking-value {
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .stack-summary { margin-top: 1.25rem; }
+    .stack-summary__header {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
+      letter-spacing: 0.05em; text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .stack-summary__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+    .stack-summary__stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .stack-summary__stat:hover { transform: translateY(-1px); }
+    .stack-summary__stat.is-hidden { opacity: 0.5; }
+    .stack-summary__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .stack-summary__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+    .stack-summary .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .stack-summary .stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .stack-summary .stat-box {
+      display: flex;
+    }
+
+    .drill-card .toolbar {
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .class-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .class-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.88)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.25 4.5 6 8.25 9.75 4.5' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat, no-repeat;
+      background-position: 0 0, right 0.72rem center;
+      background-size: auto, 0.68rem;
+      box-shadow: none;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
+      min-width: 82px;
+      max-width: 180px;
+      padding: 0.48rem 1.95rem 0.48rem 0.78rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+    .class-select:hover {
+      border-color: rgba(15, 23, 42, 0.12);
+      background-color: rgba(255,255,255,0.96);
+    }
+    .class-select:focus {
+      outline: none;
+      border-color: rgba(0, 113, 227, 0.2);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.08);
+    }
+    .class-select--asset {
+      min-width: 116px;
+    }
+    .class-select--compact {
+      min-width: 66px;
+    }
+    .drill-empty {
+      padding: 1rem 0.5rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .drill-summary { margin-top: 1.25rem; }
+    .drill-summary__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem 1rem;
+    }
+    .drill-summary__card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "label value";
+      align-items: center;
+      gap: 0.35rem 0.75rem;
+      padding: 0.2rem 0 0.7rem;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .drill-summary__label {
+      grid-area: label;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .drill-summary__dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+    .drill-summary__value {
+      grid-area: value;
+      text-align: right;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .selection-pill {
+      position: absolute; top: 12px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.95);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px; padding: 0.5rem 0.9rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      display: flex; align-items: center;
+      font-size: 0.85rem; font-weight: 600; color: var(--text-muted);
+      pointer-events: none; z-index: 5;
+      transition: opacity 0.15s ease;
+    }
+    .hidden { opacity: 0; pointer-events: none; }
+
+    .chart-loader {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.5); z-index: 10;
+      font-size: 0.9rem; color: var(--text-muted);
+    }
+
+    /* Footer Stats */
+    .stats-grid { display: none; }
+    .stat-box { display: none; }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-val { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-top: 0.25rem; }
+
+    /* --- CUSTOM TOOLTIP --- */
+    #chartjs-tooltip {
+      opacity: 0;
+      position: absolute;
+      background: var(--glass-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      pointer-events: none;
+      transition: all 0.1s ease;
+      transform: translate(-50%, -100%); /* Center above cursor */
+      z-index: 1000;
+      padding: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      min-width: 160px;
+    }
+    #chartjs-tooltip.visible { opacity: 1; margin-top: -10px; }
+    
+    .tooltip-date {
+      font-size: 0.75rem; color: var(--text-muted); font-weight: 600;
+      margin-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,0.05);
+      padding-bottom: 4px;
+    }
+    .tooltip-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; margin-bottom: 4px;
+    }
+    .tooltip-row:last-child { margin-bottom: 0; }
+    
+    .tooltip-name { font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .tooltip-dot { width: 6px; height: 6px; border-radius: 50%; }
+    
+    .tooltip-val { font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .val-up { color: var(--gain); }
+    .val-down { color: var(--loss); }
+
+    /* Stacked tooltip */
+
+    @media (max-width: 650px) {
+      .page-shell { width: 85vw; margin: 0.9rem auto; padding: 0; gap: 0.85rem; }
+      .hero-card { align-items: center; justify-content: center; gap: 0.3rem; height: auto; padding: 0.45rem 0.1rem 0.1rem; }
+      .hero-group { width: 100%; justify-content: center; flex-direction: column; align-items: center; gap: 0.3rem; }
+      .hero-copy { width: 100%; gap: 0.5rem 0.9rem; justify-content: center; }
+      .hero-metric { align-items: center; }
+      .hero-value { font-size: 1rem; }
+      .hero-profit { font-size: 1rem; }
+      .hero-delta { font-size: 1rem; padding: 0; }
+      h2, h3 { font-size: 1rem; }
+      .chart-card, .stack-card { padding: 0.95rem; border-radius: 1.1rem; }
+      .chart-container { height: 220px; }
+      .stack-chart-container { height: 240px; }
+      .class-ranking-badge {
+        min-height: 15px;
+        padding: 0.08rem 0.28rem;
+        border-radius: 5px;
+        font-size: 0.54rem;
+        letter-spacing: 0.02em;
+      }
+      .toolbar { flex-direction: column; align-items: flex-start; gap: 0.75rem; width: 100%; }
+      .range-pills {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        row-gap: 0;
+        scrollbar-width: none;
+      }
+      .range-pills::-webkit-scrollbar { display: none; }
+      .range-pills .pill { flex: 0 0 auto; min-width: 62px; padding: 0.38rem 0.7rem; text-align: center; }
+      .composition-body { flex-direction: column; }
+      .donut-shell { flex: 1 1 100%; max-width: 100%; padding: 0.5rem 0 1rem; }
+      .donut-shell canvas { width: min(220px, 78vw) !important; height: min(220px, 78vw) !important; }
+      .legend-panel { width: 100%; }
+      .class-controls {
+        width: 100%;
+        gap: 0.45rem;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .class-controls::-webkit-scrollbar { display: none; }
+      .class-select {
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        flex: 0 0 auto;
+        padding: 0.42rem 1.75rem 0.42rem 0.72rem;
+        font-size: 0.76rem;
+      }
+      .class-select--asset {
+        min-width: 112px;
+        max-width: 46vw;
+      }
+      .class-select--compact {
+        min-width: 64px;
+      }
+      .holdings-card .legend-list { grid-template-columns: 1fr; }
+      .holdings-row { grid-template-columns: 12px 1fr; grid-template-areas: "dot name" "dot meta"; }
+      .holdings-row .legend-meta { justify-content: flex-start; align-items: center; gap: 0.5rem; }
+      .holdings-pnl-chart { height: 250px; }
+      .analytics-card { gap: 0.8rem; }
+      .analytics-card__copy p { font-size: 0.82rem; }
+      .analytics-table { min-width: 760px; }
+      .analytics-table th,
+      .analytics-table td { padding: 0.72rem 0.5rem; }
+      .analytics-table td { font-size: 0.84rem; }
+    }
+
+    body[data-embed="true"] { background: transparent; padding-bottom: 0; }
+    body[data-embed="true"] [data-header-placeholder] { display: none; }
+    body[data-embed="true"] .page-shell { width: 100%; margin: 0; padding: 0; }
+    body[data-embed="true"] .chart-card, body[data-embed="true"] .stack-card, body[data-embed="true"] .hero-card { box-shadow: none !important; border: none !important; }
+    body[data-embed="true"] .embed-hide { display: none !important; }
+    .embed-only { display: none; }
+    body[data-embed="true"] .embed-only { display: block; }
+
+    .chart-card.modern {
+      border-radius: 1.75rem;
+      border: 1px solid rgba(0,0,0,0.05);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.12);
+      background: #fff;
+    }
+    .chart-card.modern .chart-container {
+      border-radius: 1.25rem;
+    }
+    .chart-card.modern .toolbar {
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .chart-card.modern h3 {
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+    .chart-card.modern .range-pills {
+      background: rgba(0,0,0,0.05);
+      padding: 0.25rem;
+      border: none;
+      box-shadow: none;
+    }
+    .chart-card.modern .pill {
+      padding: 0.4rem 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .chart-card.modern .pill.active {
+      background: #fff;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .analytics-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .analytics-card__copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .analytics-card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .analytics-card__copy p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .analytics-toggle {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 0.42rem 0.72rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .analytics-toggle:hover {
+      border-color: rgba(0,113,227,0.35);
+      color: var(--accent);
+    }
+    .analytics-table-wrap {
+      position: relative;
+      overflow-x: auto;
+      margin: 0 -0.1rem;
+      padding-bottom: 0.15rem;
+    }
+    .analytics-table {
+      --analytics-table-bg: rgb(251, 251, 252);
+      width: 100%;
+      min-width: 980px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--analytics-table-bg);
+    }
+    .analytics-table th,
+    .analytics-table td {
+      padding: 0.85rem 0.65rem;
+      border-bottom: 1px solid rgba(15,23,42,0.08);
+      white-space: nowrap;
+      vertical-align: middle;
+      background: var(--analytics-table-bg);
+    }
+    .analytics-table th {
+      text-align: left;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(15,23,42,0.55);
+    }
+    .analytics-table td {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .analytics-table th:first-child,
+    .analytics-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-clip: padding-box;
+    }
+    .analytics-table th:first-child {
+      z-index: 3;
+    }
+    .analytics-sort {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
+    .analytics-sort.num {
+      justify-content: flex-end;
+    }
+    .analytics-sort::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .analytics-sort.is-active::after {
+      opacity: 0.8;
+    }
+    .analytics-sort[data-direction="asc"]::after {
+      border-bottom: 6px solid currentColor;
+    }
+    .analytics-sort[data-direction="desc"]::after {
+      border-top: 6px solid currentColor;
+    }
+    .analytics-table td.num,
+    .analytics-table th.num {
+      text-align: right;
+    }
+    .analytics-table td.ticker {
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .analytics-table td.metric-up {
+      color: var(--gain);
+      font-weight: 700;
+    }
+    .analytics-table td.metric-down {
+      color: var(--loss);
+      font-weight: 700;
+    }
+    .analytics-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem 1rem;
+    }
+  </style>
+  <script>
+    window.PERFORMANCE_EMBED = new URLSearchParams(window.location.search).has("embed");
+  </script>
+</head>
+<body data-page="performance">
+  <div data-header-placeholder></div>
+
+  <div id="chartjs-tooltip"></div>
+
+  <main class="page-shell">
+    <section class="hero-card">
+      <div class="hero-group">
+        <div class="hero-label">Portfolio</div>
+        <div class="hero-date" data-date-display></div>
+      </div>
+      <div class="hero-copy">
+        <div class="hero-metric">
+          <div class="hero-metric-label">Total Amount</div>
+          <div class="hero-value" data-main-display>$0.00</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hero-metric-label">Return</div>
+          <div class="hero-profit neutral" data-profit-display>—</div>
+        </div>
+        <div class="hero-metric">
+          <div class="hero-metric-label">Return %</div>
+          <div class="hero-delta neutral" data-delta-display>—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-card">
+      <div class="toolbar">
+        <h2>Portfolio Performance</h2>
+        <div class="range-pills" data-ranges>
+          <button class="pill" data-range="30d">1M</button>
+          <button class="pill" data-range="90d">3M</button>
+          <button class="pill" data-range="180d">6M</button>
+          <button class="pill" data-range="ytd">YTD</button>
+          <button class="pill active" data-range="365d">1Y</button>
+          <button class="pill" data-range="all">ALL</button>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-loader" data-loader>Loading Chart Data...</div>
+        <div class="selection-pill hidden" data-selection-pill>
+          <div id="selRange"></div>
+        </div>
+        <canvas id="portfolioChart"></canvas>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">BP</div>
+          <div class="stat-val" data-stat-bp>—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Initial</div>
+          <div class="stat-val" data-stat-start>—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">High</div>
+          <div class="stat-val" data-stat-high>—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Low</div>
+          <div class="stat-val" data-stat-low>—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack-card drill-card">
+      <div class="toolbar">
+        <div>
+          <h3 style="margin:0;">Holdings by Asset Class</h3>
+        </div>
+        <div class="class-controls">
+          <select class="class-select class-select--asset" data-class-options aria-label="Asset class filter"></select>
+          <select class="class-select class-select--compact" data-class-modes aria-label="Value mode">
+            <option value="pct" selected>%</option>
+            <option value="value">$</option>
+          </select>
+          <select class="class-select class-select--compact" data-class-ranges aria-label="Time range">
+            <option value="30d">1M</option>
+            <option value="90d">3M</option>
+            <option value="180d">6M</option>
+            <option value="ytd">YTD</option>
+            <option value="365d" selected>1Y</option>
+            <option value="all">ALL</option>
+          </select>
+        </div>
+      </div>
+      <div class="stack-chart-container" style="height: 300px;">
+        <canvas id="classDrillChart"></canvas>
+        <div class="class-rankings" data-class-rankings hidden></div>
+      </div>
+      <div class="drill-empty" data-class-empty hidden>No holdings to show for this class.</div>
+      <div class="drill-summary" data-class-summary hidden></div>
+    </section>
+
+    <section class="stack-card analytics-card embed-only" data-stock-ranking-section hidden>
+      <div class="toolbar">
+        <h3>Current Holding Stock Ranking</h3>
+      </div>
+      <div class="stock-ranking-chart" data-stock-ranking-chart-wrap>
+        <canvas id="stockRankingGraph"></canvas>
+      </div>
+      <div class="drill-empty" data-stock-ranking-empty hidden>No stock ranking data yet.</div>
+      <div class="analytics-table-wrap">
+        <table class="analytics-table stock-ranking-table">
+          <thead data-stock-ranking-head></thead>
+          <tbody data-stock-ranking-body></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="stack-card holdings-pnl-card" data-holdings-pnl-panel hidden>
+      <div class="toolbar">
+        <h3>Total Gain/Loss by Holding ($)</h3>
+      </div>
+      <div class="holdings-pnl-panel">
+        <div class="holdings-pnl-chart">
+          <canvas id="holdingsPnlChart"></canvas>
+        </div>
+        <div class="holdings-pnl-empty" data-holdings-pnl-empty hidden>No gain/loss data yet.</div>
+      </div>
+    </section>
+
+    <section class="stack-card holdings-card">
+      <div class="toolbar">
+        <h3>Holdings Breakdown</h3>
+      </div>
+      <div class="composition-body">
+        <div class="donut-shell">
+          <canvas id="holdingsDonut"></canvas>
+          <div class="donut-center" data-holdings-center>
+            <span>Allocation</span>
+            <strong>—</strong>
+          </div>
+        </div>
+        <div class="legend-panel">
+          <div class="legend-list" data-holdings-legend></div>
+          <div class="legend-empty" data-holdings-empty hidden>No holdings yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack-card analytics-card embed-hide" data-stock-lots-section hidden>
+      <div class="analytics-card__header">
+        <div class="analytics-card__copy">
+          <h3>Open Lots</h3>
+        </div>
+        <button type="button" class="analytics-toggle" data-stock-lots-toggle aria-pressed="false">Collapse</button>
+      </div>
+      <div class="analytics-table-wrap">
+        <table class="analytics-table">
+          <thead>
+            <tr>
+              <th><button type="button" class="analytics-sort" data-stock-lots-sort="ticker">Investment</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="currentValue">Current Value</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="shares">Shares</button></th>
+              <th><button type="button" class="analytics-sort" data-stock-lots-sort="purchaseDateTs">Purchase Date</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="holdingDays">Holding Period</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="averageCost">Average Cost Basis</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="costBasis">Cost Basis Total</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="avgPctGainPerDay">Avg % Gain / Day</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="gainDollar">$ Total Gain/Loss</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="gainPct">% Total Gain/Loss</button></th>
+              <th class="num"><button type="button" class="analytics-sort num" data-stock-lots-sort="pctPortfolioExCash">% Portfolio Ex Cash</button></th>
+            </tr>
+          </thead>
+          <tbody data-stock-lots-body>
+            <tr><td colspan="11" class="analytics-empty">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module">
+    import { getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+    import { getPortfolioCacheKey, isDemoProfile, loadHeader, getStoredProfile } from "./app-shell.js?v=4";
+    import { getUserDocRef } from "./firebase-core.js";
+    import { fetchLatestPrice, normalizeSymbol } from "./twelve-data.js";
+    import { isApiManagedInvestment, syncMissingPriceHistory } from "./price-history-sync.js";
+    import { getPositionValue, getUnitLabel, pluralizeUnitLabel } from "./portfolio-model.js";
+    import { FACTORS } from "./quant-analysis.mjs?v=7";
+
+    const isEmbed = Boolean(window.PERFORMANCE_EMBED);
+    if (isEmbed) {
+      document.body.dataset.embed = "true";
+    } else {
+      document.querySelector("[data-stock-ranking-section]")?.remove();
+    }
+    loadHeader({ skip: isEmbed }).catch((err) => console.error("Failed to load header:", err));
+
+    const DAY_MS = 86400000;
+    const TWELVE_DATA_API_KEY = "cafcb85292914a0bb0c151feaabd15da";
+    const QUANT_ANALYSIS_DATA_URL = "./data/quant-analysis.json?v=7";
+    const PORTFOLIO_CACHE_KEY = getPortfolioCacheKey();
+    const FIRESTORE_TIMEOUT_MS = 2500;
+    const currencyFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+    const percentFmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const sharesFmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 4 });
+    const dateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const utcDateFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+    const LINE_WIDTH = 2;
+    const LINE_TENSION = 0.18;
+    const AXIS_TICK_SIZE = 11;
+    const AXIS_TICK_COLOR = "#94a3b8";
+    const CLASS_CHART_Y_AXIS_ID = "yClassValue";
+    const styleLineDataset = (dataset, {
+      borderColor,
+      fill = false,
+      pointHoverRadius = 0,
+      pointHoverBorderWidth = 0,
+      pointHoverBorderColor = "#fff",
+      pointHoverBackgroundColor = borderColor,
+    } = {}) => ({
+      ...dataset,
+      borderColor: borderColor || dataset.borderColor,
+      backgroundColor: dataset.backgroundColor ?? "transparent",
+      borderWidth: LINE_WIDTH,
+      pointRadius: 0,
+      pointHoverRadius,
+      pointHoverBorderWidth,
+      pointHoverBorderColor,
+      pointHoverBackgroundColor,
+      fill,
+      tension: LINE_TENSION,
+      borderCapStyle: "round",
+      borderJoinStyle: "round",
+    });
+    const isWeekend = (ts) => {
+      const day = new Date(ts).getUTCDay();
+      return day === 0 || day === 6;
+    };
+    const COLOR_PALETTE = ["#0071e3", "#34c759", "#ff9500", "#bf5af2", "#ff3b30", "#64d2ff", "#ffd60a", "#ac8e68", "#0ea5e9", "#8b5cf6", "#22c55e", "#f97316", "#ec4899", "#14b8a6", "#a855f7"];
+    const hexToRgb = (hex = "") => {
+      const normalized = hex.replace("#", "");
+      if (![3, 6].includes(normalized.length)) return null;
+      const full = normalized.length === 3 ? normalized.split("").map((c) => c + c).join("") : normalized;
+      const intVal = parseInt(full, 16);
+      if (Number.isNaN(intVal)) return null;
+      return { r: (intVal >> 16) & 255, g: (intVal >> 8) & 255, b: intVal & 255 };
+    };
+    const withAlpha = (hex, alpha = 0.85) => {
+      const rgb = hexToRgb(hex);
+      if (!rgb) return hex;
+      const a = Math.max(0, Math.min(1, alpha));
+      return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${a})`;
+    };
+    const getFinitePointCount = (points = []) =>
+      (Array.isArray(points) ? points : []).reduce(
+        (count, point) => count + (Number.isFinite(point?.y) ? 1 : 0),
+        0
+      );
+    const getLinePointStyle = (points = []) => {
+      const finitePointCount = getFinitePointCount(points);
+      return {
+        pointRadius: finitePointCount <= 1 ? 3 : 0,
+        pointHoverRadius: finitePointCount <= 1 ? 5 : 4,
+        pointHitRadius: finitePointCount <= 1 ? 14 : 10,
+        showLine: finitePointCount !== 1,
+      };
+    };
+    const readPortfolioCache = () => {
+      try {
+        const raw = localStorage.getItem(PORTFOLIO_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch {
+        return null;
+      }
+    };
+    const writePortfolioCache = (payload = {}) => {
+      try {
+        localStorage.setItem(PORTFOLIO_CACHE_KEY, JSON.stringify(payload));
+      } catch (error) {
+        console.error("Failed to write portfolio cache", error);
+      }
+    };
+    const hasPortfolioData = (data = {}) =>
+      Boolean(
+        (Array.isArray(data?.investments) && data.investments.length) ||
+        (Array.isArray(data?.priceHistory) && data.priceHistory.length) ||
+        (Array.isArray(data?.assetClasses) && data.assetClasses.length)
+      );
+    const getTwelveDataToken = () => {
+      const token = (TWELVE_DATA_API_KEY || "").trim();
+      return !token || token.toUpperCase() === "YOUR_TWELVE_DATA_API_KEY" ? null : token;
+    };
+    const getSymbolForInvestment = (investment) =>
+      normalizeSymbol(investment?.ticker || investment?.symbol || investment?.name || "");
+    const persistPortfolioMarketData = async (payload = {}, { profile = {}, persistRemote = false } = {}) => {
+      writePortfolioCache(payload);
+      if (!persistRemote || !profile.email || isDemoProfile(profile)) return;
+      try {
+        await promiseWithTimeout(
+          setDoc(
+            getUserDocRef(profile.email),
+            {
+              investments: Array.isArray(payload.investments) ? payload.investments : [],
+              priceHistory: Array.isArray(payload.priceHistory) ? payload.priceHistory : [],
+            },
+            { merge: true }
+          ),
+          FIRESTORE_TIMEOUT_MS
+        );
+      } catch (error) {
+        console.error("Failed to persist synced market data", error);
+      }
+    };
+    const refreshLatestApiPrices = async ({ apiKey, investments = [], assetClasses = [] } = {}) => {
+      if (!apiKey || !Array.isArray(investments) || !investments.length) return false;
+      const priceRequests = new Map();
+      let changed = false;
+
+      await Promise.allSettled(
+        investments
+          .filter((investment) => isApiManagedInvestment(investment, assetClasses))
+          .map(async (investment) => {
+            const symbol = getSymbolForInvestment(investment);
+            if (!symbol) return;
+            if (!priceRequests.has(symbol)) {
+              priceRequests.set(symbol, fetchLatestPrice({ apiKey, symbol }));
+            }
+            const latest = await priceRequests.get(symbol);
+            if (Number.isFinite(latest) && latest > 0 && Math.abs(latest - Number(investment.price || 0)) > 1e-6) {
+              investment.price = latest;
+              changed = true;
+            }
+          })
+      );
+
+      return changed;
+    };
+    const refreshPortfolioMarketData = async (rawData = {}, { profile = {}, persistRemote = false } = {}) => {
+      const apiKey = getTwelveDataToken();
+      if (!apiKey || !hasPortfolioData(rawData)) return rawData;
+
+      const assetClasses = Array.isArray(rawData.assetClasses) ? rawData.assetClasses : [];
+      let investments = Array.isArray(rawData.investments)
+        ? rawData.investments.map((investment) => ({
+            ...investment,
+            transactions: Array.isArray(investment?.transactions) ? [...investment.transactions] : [],
+          }))
+        : [];
+      let priceHistory = Array.isArray(rawData.priceHistory)
+        ? rawData.priceHistory.map((entry) => ({
+            ...entry,
+            history: Array.isArray(entry?.history) ? [...entry.history] : [],
+          }))
+        : [];
+      let changed = false;
+
+      try {
+        const syncResult = await syncMissingPriceHistory({
+          apiKey,
+          investments,
+          priceHistory,
+          assetClasses,
+        });
+        investments = syncResult.investments;
+        priceHistory = syncResult.priceHistory;
+        changed = Boolean(syncResult.changed);
+      } catch (error) {
+        console.error("Price history sync failed on performance page", error);
+      }
+
+      try {
+        const pricesChanged = await refreshLatestApiPrices({ apiKey, investments, assetClasses });
+        changed = changed || pricesChanged;
+      } catch (error) {
+        console.error("Latest price refresh failed on performance page", error);
+      }
+
+      if (!changed) return rawData;
+      const nextData = { ...rawData, investments, priceHistory };
+      await persistPortfolioMarketData(nextData, { profile, persistRemote });
+      return nextData;
+    };
+    const getPortfolioSignature = (payload = {}) => {
+      if (!hasPortfolioData(payload)) return "";
+      try {
+        return JSON.stringify({
+          assetClasses: Array.isArray(payload.assetClasses) ? payload.assetClasses : [],
+          investments: Array.isArray(payload.investments) ? payload.investments : [],
+          priceHistory: Array.isArray(payload.priceHistory) ? payload.priceHistory : [],
+        });
+      } catch {
+        return "";
+      }
+    };
+    let backgroundRefreshPromise = null;
+    const refreshPortfolioInBackground = ({ profile = {}, baseData = null, baseSource = "" } = {}) => {
+      if (backgroundRefreshPromise || !hasPortfolioData(baseData)) return backgroundRefreshPromise;
+      const baseSignature = getPortfolioSignature(baseData);
+      backgroundRefreshPromise = (async () => {
+        let rawData = baseData;
+        let rawDataSource = baseSource || "cache";
+
+        if (baseSource !== "firestore" && profile.email && !isDemoProfile(profile)) {
+          try {
+            const snap = await promiseWithTimeout(getDoc(getUserDocRef(profile.email)), FIRESTORE_TIMEOUT_MS);
+            const firestoreData = snap.exists() ? snap.data() || {} : {};
+            if (hasPortfolioData(firestoreData)) {
+              rawData = firestoreData;
+              rawDataSource = "firestore";
+            }
+          } catch (error) {
+            console.error("Background portfolio refresh failed", error);
+          }
+        }
+
+        if (!hasPortfolioData(rawData)) return;
+        const refreshedData = await refreshPortfolioMarketData(rawData, {
+          profile,
+          persistRemote: rawDataSource === "firestore",
+        });
+        const nextData = hasPortfolioData(refreshedData) ? refreshedData : rawData;
+        const nextSignature = getPortfolioSignature(nextData);
+        if (!nextSignature || nextSignature === baseSignature) return;
+        writePortfolioCache(nextData);
+        await fetchData({ useCacheOnly: true, refreshInBackground: false, showLoader: false });
+      })().finally(() => {
+        backgroundRefreshPromise = null;
+      });
+      return backgroundRefreshPromise;
+    };
+    const promiseWithTimeout = (promise, timeoutMs = FIRESTORE_TIMEOUT_MS) =>
+      new Promise((resolve, reject) => {
+        const timeoutId = window.setTimeout(() => {
+          reject(new Error(`Timed out after ${timeoutMs}ms`));
+        }, timeoutMs);
+        Promise.resolve(promise)
+          .then((value) => {
+            window.clearTimeout(timeoutId);
+            resolve(value);
+          })
+          .catch((error) => {
+            window.clearTimeout(timeoutId);
+            reject(error);
+          });
+      });
+    const LIQUID_CLASS_NAME = "Liquid Assets";
+    const DEFAULT_LIQUID_CLASS_ID = "default-liquid-assets";
+    const DEFAULT_STOCK_CLASS_ID = "default-stocks";
+    const ALL_CLASSES_KEY = "__all__";
+    const matchesLiquidName = (name = "") => {
+      const n = name.trim().toLowerCase();
+      return (
+        n === LIQUID_CLASS_NAME.toLowerCase() ||
+        n === "liquid asset" ||
+        n === "cash" ||
+        n === "cash equivalents" ||
+        n.includes("liquid")
+      );
+    };
+    const matchesStockName = (name = "") => {
+      const n = name.trim().toLowerCase();
+      return n === "stock" || n === "stocks" || n.includes("stock");
+    };
+    const isPhoneViewport = () => window.innerWidth <= 650;
+    const getChartTickLimit = () => (isPhoneViewport() ? 3 : 5);
+    const getAxisTickFontSize = () => (isPhoneViewport() ? 10 : AXIS_TICK_SIZE);
+
+    const els = {
+      main: document.querySelector("[data-main-display]"),
+      profit: document.querySelector("[data-profit-display]"),
+      delta: document.querySelector("[data-delta-display]"),
+      date: document.querySelector("[data-date-display]"),
+      loader: document.querySelector("[data-loader]"),
+      bp: document.querySelector("[data-stat-bp]"),
+      start: document.querySelector("[data-stat-start]"),
+      high: document.querySelector("[data-stat-high]"),
+      low: document.querySelector("[data-stat-low]"),
+      classCanvas: document.getElementById("classDrillChart"),
+      classOptions: document.querySelector("[data-class-options]"),
+      classModes: document.querySelector("[data-class-modes]"),
+      classRanges: document.querySelector("[data-class-ranges]"),
+      classEmpty: document.querySelector("[data-class-empty]"),
+      classRankings: document.querySelector("[data-class-rankings]"),
+      classSummary: document.querySelector("[data-class-summary]"),
+      stockAnalyticsSection: document.querySelector("[data-stock-analytics-section]"),
+      stockAnalyticsBody: document.querySelector("[data-stock-analytics-body]"),
+      stockAnalyticsSortButtons: Array.from(document.querySelectorAll("[data-stock-analytics-sort]")),
+      stockRankingSection: document.querySelector("[data-stock-ranking-section]"),
+      stockRankingCanvas: document.getElementById("stockRankingGraph"),
+      stockRankingChartWrap: document.querySelector("[data-stock-ranking-chart-wrap]"),
+      stockRankingEmpty: document.querySelector("[data-stock-ranking-empty]"),
+      stockRankingHead: document.querySelector("[data-stock-ranking-head]"),
+      stockRankingBody: document.querySelector("[data-stock-ranking-body]"),
+      stockLotsSection: document.querySelector("[data-stock-lots-section]"),
+      stockLotsBody: document.querySelector("[data-stock-lots-body]"),
+      stockLotsSortButtons: Array.from(document.querySelectorAll("[data-stock-lots-sort]")),
+      stockLotsToggle: document.querySelector("[data-stock-lots-toggle]"),
+    };
+
+    const holdingsEls = {
+      donutCanvas: document.getElementById("holdingsDonut"),
+      donutCenter: document.querySelector("[data-holdings-center]"),
+      legendList: document.querySelector("[data-holdings-legend]"),
+      legendEmpty: document.querySelector("[data-holdings-empty]"),
+      pnlPanel: document.querySelector("[data-holdings-pnl-panel]"),
+      pnlCanvas: document.getElementById("holdingsPnlChart"),
+      pnlEmpty: document.querySelector("[data-holdings-pnl-empty]"),
+    };
+
+    const state = {
+      allData: [],
+      performanceSeries: [],
+      performanceFlowMap: new Map(),
+      totalValueSeries: [],
+      currentData: [],
+      headerData: [],
+      chart: null,
+      lastVal: null, lastProfit: null, lastDate: null, lastDelta: null,
+      buyingPower: 0,
+
+      classDrillChart: null,
+      classInvestmentSeries: new Map(),
+      classSelection: ALL_CLASSES_KEY,
+      classCurrentSeries: [],
+      classHoverTs: null,
+      classRange: "365d",
+      classValueMode: "pct",
+      timelineDates: [],
+
+      holdingsChart: null,
+      holdingsPnlChart: null,
+      stockRankingChart: null,
+      holdingsBreakdown: [],
+      holdingsVisibleBreakdown: [],
+      holdingsExcludedKeys: new Set(),
+      holdingsActiveIndex: null,
+      stockAnalytics: [],
+      quantAnalysis: null,
+      stockAnalyticsSort: { key: "pctPortfolioInclCash", direction: "desc" },
+      stockLots: [],
+      stockLotsSort: { key: "purchaseDateTs", direction: "desc" },
+      stockLotsCollapsed: false,
+      currentRange: "365d",
+    };
+
+    let rafId = null;
+
+    const postEmbedHeight = () => {
+      if (!isEmbed || !window.parent) return;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const height = document.documentElement.scrollHeight;
+        window.parent.postMessage({ type: "performance-embed-height", height }, "*");
+      });
+    };
+
+    const setHoldingsCenter = (total = 0, label = "Total value") => {
+      const center = holdingsEls.donutCenter;
+      if (!center) return;
+      const labelEl = center.querySelector("span");
+      const valueEl = center.querySelector("strong");
+      if (labelEl) labelEl.textContent = label;
+      if (valueEl) valueEl.textContent = total > 0 ? currencyFmt.format(total) : "—";
+    };
+
+    const setActiveHoldingIndex = (index = null) => {
+      const normalized = Number.isInteger(index) && index >= 0 ? index : null;
+      state.holdingsActiveIndex = normalized;
+      const activeHolding =
+        normalized !== null && Array.isArray(state.holdingsVisibleBreakdown)
+          ? state.holdingsVisibleBreakdown[normalized]
+          : null;
+      const activeKey = activeHolding ? getHoldingKey(activeHolding) : "";
+      const rows = holdingsEls.legendList?.querySelectorAll("[data-holding-index]");
+      if (!rows?.length) return;
+      rows.forEach((row) => {
+        row.classList.toggle("is-active", Boolean(activeKey) && row.dataset.holdingKey === activeKey);
+      });
+    };
+
+    const formatQuantity = (val = 0, unitLabel = "share") => {
+      if (!Number.isFinite(val)) return "";
+      const qty = sharesFmt.format(val);
+      const unit = pluralizeUnitLabel(val, unitLabel);
+      return `${qty} ${unit}`;
+    };
+
+    const getOptionalSharesValue = (value) => {
+      if (value === null || value === undefined || value === "") return null;
+      const num = Number(value);
+      return Number.isFinite(num) ? num : null;
+    };
+
+    const getHoldingKey = (holding = {}) => `${holding?.name || "Investment"}`;
+
+    const escapeHtml = (value = "") =>
+      String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+    const getMetricToneClass = (value) => {
+      if (!Number.isFinite(value) || value === 0) return "";
+      return value > 0 ? "metric-up" : "metric-down";
+    };
+
+    const formatSignedCurrency = (value) => {
+      if (!Number.isFinite(value)) return "—";
+      const abs = currencyFmt.format(Math.abs(value));
+      if (value > 0) return `+${abs}`;
+      if (value < 0) return `-${abs}`;
+      return currencyFmt.format(0);
+    };
+
+    const formatSignedPercent = (value) => {
+      if (!Number.isFinite(value)) return "—";
+      const abs = `${percentFmt.format(Math.abs(value))}%`;
+      if (value > 0) return `+${abs}`;
+      if (value < 0) return `-${abs}`;
+      return "0.00%";
+    };
+
+    const formatPercent = (value) => {
+      if (!Number.isFinite(value)) return "—";
+      return `${percentFmt.format(value)}%`;
+    };
+
+    const formatRankingNumber = (value, digits = 1) => {
+      const num = Number(value);
+      return Number.isFinite(num) ? num.toFixed(digits) : "—";
+    };
+
+    const formatHoldingDays = (value) => {
+      if (!Number.isFinite(value)) return "—";
+      const digits = value >= 100 ? 0 : 1;
+      return `${value.toFixed(digits)}d`;
+    };
+
+    const normalizeRankingSymbol = (value = "") =>
+      String(value).trim().toUpperCase().replace(/\./g, "-");
+
+    const addRankingSymbolAlias = (symbols, symbol) => {
+      if (!symbol) return;
+      symbols.add(symbol);
+      if (symbol === "GOOG") symbols.add("GOOGL");
+      if (symbol === "GOOGL") symbols.add("GOOG");
+    };
+
+    const getPreviousMonthKey = (today = new Date()) => {
+      const previousMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      const year = previousMonth.getFullYear();
+      const month = String(previousMonth.getMonth() + 1).padStart(2, "0");
+      return `${year}-${month}`;
+    };
+
+    const getQuantAnalysisMonth = (analysis = {}) => {
+      const rows = Array.isArray(analysis?.rows) ? analysis.rows : [];
+      return (
+        analysis?.summary?.endMonth ||
+        analysis?.summary?.rankingMonth ||
+        analysis?.stockRanking?.rankingMonth ||
+        rows.at(-1)?.month ||
+        ""
+      );
+    };
+
+    const getQuantAnalysisCandidates = (data = {}) => {
+      const quantAnalysis = data?.quantAnalysis || {};
+      return [
+        quantAnalysis?.models?.[getPreviousMonthKey()],
+        quantAnalysis?.analysis,
+        quantAnalysis?.current,
+        quantAnalysis?.models?.[quantAnalysis?.modelMonth],
+        data,
+      ].filter((candidate) => Array.isArray(candidate?.stockRanking?.rows));
+    };
+
+    const extractQuantAnalysis = (data = {}) => {
+      const targetMonth = getPreviousMonthKey();
+      const candidates = getQuantAnalysisCandidates(data);
+      return (
+        candidates.find((analysis) => getQuantAnalysisMonth(analysis) === targetMonth) ||
+        candidates[0] ||
+        null
+      );
+    };
+
+    const loadQuantAnalysis = async ({ profile = {}, rawData = null } = {}) => {
+      const embeddedAnalysis = extractQuantAnalysis(rawData || {});
+      if (embeddedAnalysis) return embeddedAnalysis;
+
+      if (profile.email && !isDemoProfile(profile)) {
+        try {
+          const snap = await promiseWithTimeout(getDoc(getUserDocRef(profile.email)), FIRESTORE_TIMEOUT_MS);
+          const savedAnalysis = extractQuantAnalysis(snap.exists() ? snap.data() || {} : {});
+          if (savedAnalysis) return savedAnalysis;
+        } catch (error) {
+          console.error("Failed to read saved quant analysis", error);
+        }
+      }
+
+      try {
+        const res = await fetch(QUANT_ANALYSIS_DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Static quant analysis not found: ${res.status}`);
+        return extractQuantAnalysis(await res.json());
+      } catch (error) {
+        console.error("Failed to load static quant analysis", error);
+        return null;
+      }
+    };
+
+    const isStockInvestment = (investment, assetClasses = []) => {
+      if (!investment) return false;
+      if (investment.assetClassId === DEFAULT_STOCK_CLASS_ID) return true;
+      const className =
+        assetClasses.find((assetClass) => assetClass?.id === investment.assetClassId)?.name ||
+        investment.assetClassName ||
+        "";
+      return matchesStockName(className);
+    };
+
+    const isOpenLotInvestment = (investment, assetClasses = []) => {
+      if (!investment) return false;
+      const liquidIds = new Set(getLiquidClassIds(assetClasses));
+      const className =
+        assetClasses.find((assetClass) => assetClass?.id === investment.assetClassId)?.name ||
+        investment.assetClassName ||
+        "";
+      return (
+        !liquidIds.has(investment.assetClassId) &&
+        !matchesLiquidName(className) &&
+        !matchesLiquidName(investment.name || "")
+      );
+    };
+
+    const getStockAnalyticsSortDefaultDirection = (key) =>
+      key === "ticker" ? "asc" : "desc";
+
+    const getComparableAnalyticsValue = (row, key) => {
+      if (key === "ticker") return String(row?.ticker || "").toUpperCase();
+      const value = Number(row?.[key]);
+      return Number.isFinite(value) ? value : null;
+    };
+
+    const sortStockAnalyticsRows = (rows = []) => {
+      const { key, direction } = state.stockAnalyticsSort || {};
+      const factor = direction === "asc" ? 1 : -1;
+      return [...rows].sort((a, b) => {
+        const av = getComparableAnalyticsValue(a, key);
+        const bv = getComparableAnalyticsValue(b, key);
+
+        if (typeof av === "string" || typeof bv === "string") {
+          return String(av || "").localeCompare(String(bv || "")) * factor;
+        }
+        if (av === null && bv === null) return 0;
+        if (av === null) return 1;
+        if (bv === null) return -1;
+        if (Math.abs(av - bv) > 1e-9) return (av - bv) * factor;
+        return String(a?.ticker || "").localeCompare(String(b?.ticker || ""));
+      });
+    };
+
+    const syncStockAnalyticsSortUi = () => {
+      const { key, direction } = state.stockAnalyticsSort || {};
+      els.stockAnalyticsSortButtons.forEach((button) => {
+        const isActive = button.dataset.stockAnalyticsSort === key;
+        button.classList.toggle("is-active", isActive);
+        button.dataset.direction = isActive ? direction : "";
+        button.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+    };
+
+    const getStockLotsSortDefaultDirection = (key) => {
+      if (key === "ticker") return "asc";
+      if (key === "purchaseDateTs") return "desc";
+      return "desc";
+    };
+
+    const getComparableStockLotValue = (row, key) => {
+      if (key === "ticker") return String(row?.ticker || "").toUpperCase();
+      const value = Number(row?.[key]);
+      return Number.isFinite(value) ? value : null;
+    };
+
+    const sortStockLotRows = (rows = []) => {
+      const { key, direction } = state.stockLotsSort || {};
+      const factor = direction === "asc" ? 1 : -1;
+      return [...rows].sort((a, b) => {
+        const av = getComparableStockLotValue(a, key);
+        const bv = getComparableStockLotValue(b, key);
+
+        if (typeof av === "string" || typeof bv === "string") {
+          const primary = String(av || "").localeCompare(String(bv || "")) * factor;
+          if (primary !== 0) return primary;
+        } else {
+          if (av === null && bv === null) return 0;
+          if (av === null) return 1;
+          if (bv === null) return -1;
+          if (Math.abs(av - bv) > 1e-9) return (av - bv) * factor;
+        }
+
+        const tickerCompare = String(a?.ticker || "").localeCompare(String(b?.ticker || ""));
+        if (tickerCompare !== 0) return tickerCompare;
+        const dateCompare = (Number(a?.purchaseDateTs) || 0) - (Number(b?.purchaseDateTs) || 0);
+        if (dateCompare !== 0) return dateCompare;
+        return (Number(a?.purchasePrice) || 0) - (Number(b?.purchasePrice) || 0);
+      });
+    };
+
+    const syncStockLotsSortUi = () => {
+      const { key, direction } = state.stockLotsSort || {};
+      els.stockLotsSortButtons.forEach((button) => {
+        const isActive = button.dataset.stockLotsSort === key;
+        button.classList.toggle("is-active", isActive);
+        button.dataset.direction = isActive ? direction : "";
+        button.setAttribute("aria-pressed", isActive ? "true" : "false");
+      });
+    };
+
+    const syncStockLotsToggleUi = () => {
+      const button = els.stockLotsToggle;
+      if (!button) return;
+      const collapsed = Boolean(state.stockLotsCollapsed);
+      button.textContent = collapsed ? "Expand" : "Collapse";
+      button.setAttribute("aria-pressed", collapsed ? "true" : "false");
+      button.setAttribute(
+        "aria-label",
+        collapsed ? "Expand open lots to show each purchase" : "Collapse open lots by investment"
+      );
+    };
+
+    const buildTimeAxisScale = ({ drawTicks = false, border = false } = {}) => ({
+      type: "time",
+      time: { unit: "day" },
+      grid: drawTicks ? { display: false, drawTicks: true, tickLength: isPhoneViewport() ? 4 : 6 } : { display: false },
+      ticks: {
+        maxRotation: 0,
+        autoSkip: true,
+        maxTicksLimit: getChartTickLimit(),
+        color: AXIS_TICK_COLOR,
+        font: { size: getAxisTickFontSize() },
+      },
+      border: border
+        ? { display: true, color: "rgba(100,116,139,0.8)", width: 1.5 }
+        : { display: false },
+    });
+
+    const getLiquidHoldingValue = (price, shares) => {
+      const p = Number(price);
+      if (!Number.isFinite(p)) return 0;
+      const s = getOptionalSharesValue(shares);
+      return s && s > 0 ? Math.max(0, p * s) : Math.max(0, p);
+    };
+
+    const getLatestSeriesTimestamp = (series = []) => {
+      let latest = 0;
+      for (const dataset of series) {
+        const data = Array.isArray(dataset?.data) ? dataset.data : [];
+        for (let i = data.length - 1; i >= 0; i--) {
+          const ts = Number(data[i]?.x);
+          if (!Number.isFinite(ts)) continue;
+          if (ts > latest) latest = ts;
+          break;
+        }
+      }
+      return latest;
+    };
+
+    const getPointValueAtOrBefore = (points = [], targetTs = Infinity) => {
+      const data = Array.isArray(points) ? points : [];
+      for (let i = data.length - 1; i >= 0; i--) {
+        const point = data[i];
+        const ts = Number(point?.x);
+        if (!Number.isFinite(ts) || ts > targetTs) continue;
+        if (typeof point?.y === "number" && Number.isFinite(point.y)) return point.y;
+      }
+      return 0;
+    };
+
+    const getLastFinitePointValue = (points = []) => {
+      const data = Array.isArray(points) ? points : [];
+      for (let i = data.length - 1; i >= 0; i--) {
+        if (typeof data[i]?.y === "number" && Number.isFinite(data[i].y)) return data[i].y;
+      }
+      return 0;
+    };
+
+    const computeTotalValueSeries = (classSeriesMap = new Map()) => {
+      const totalsByDate = new Map();
+      classSeriesMap.forEach((datasets) => {
+        (Array.isArray(datasets) ? datasets : []).forEach((dataset) => {
+          (Array.isArray(dataset?.data) ? dataset.data : []).forEach((point) => {
+            const ts = Number(point?.x);
+            if (!Number.isFinite(ts)) return;
+            const value = Number(point?.y);
+            if (!Number.isFinite(value)) return;
+            totalsByDate.set(ts, (totalsByDate.get(ts) || 0) + value);
+          });
+        });
+      });
+      state.totalValueSeries = Array.from(totalsByDate, ([x, y]) => ({ x, y })).sort((a, b) => a.x - b.x);
+    };
+
+    const getHeaderPointAtOrBefore = (targetTs = Infinity) => {
+      const data = Array.isArray(state.headerData) ? state.headerData : [];
+      for (let i = data.length - 1; i >= 0; i--) {
+        const point = data[i];
+        const ts = Number(point?.x);
+        if (!Number.isFinite(ts) || ts > targetTs) continue;
+        return point;
+      }
+      return data.length ? data[data.length - 1] : null;
+    };
+
+    const getPerformancePointAtOrBefore = (targetTs = Infinity) => {
+      const data = Array.isArray(state.currentData) ? state.currentData : [];
+      for (let i = data.length - 1; i >= 0; i--) {
+        const point = data[i];
+        const ts = Number(point?.x);
+        if (!Number.isFinite(ts) || ts > targetTs) continue;
+        return point;
+      }
+      return data.length ? data[data.length - 1] : null;
+    };
+
+    const getTickerBadgeLabel = (name = "") => {
+      const trimmed = String(name || "").trim();
+      if (!trimmed) return "—";
+      const [firstToken] = trimmed.split(/\s+/);
+      return String(firstToken || trimmed).toUpperCase();
+    };
+
+    const getDatasetPercentAtTimestamp = (dataset, targetTs) => {
+      const perfSource = Array.isArray(dataset?.priceData) ? dataset.priceData : dataset?.data;
+      const points = Array.isArray(perfSource) ? perfSource : [];
+      if (!points.length || !Number.isFinite(targetTs)) return 0;
+      const startTime = getRangeStart(state.classRange);
+      const baseData = startTime > 0 ? points.filter((point) => point?.x >= startTime) : [...points];
+      const usablePoints = baseData.length ? baseData : points;
+      const basePoint =
+        usablePoints.find((point) => typeof point?.y === "number" && Number.isFinite(point.y) && point.y > 0) ||
+        usablePoints.find((point) => typeof point?.y === "number" && Number.isFinite(point.y) && point.y !== 0) ||
+        usablePoints.find((point) => typeof point?.y === "number" && Number.isFinite(point.y));
+      const currentValue = Number(getPointValueAtOrBefore(usablePoints, targetTs));
+      const baseValue = Number(basePoint?.y);
+      if (!Number.isFinite(currentValue) || !Number.isFinite(baseValue) || baseValue === 0) return 0;
+      return ((currentValue - baseValue) / baseValue) * 100;
+    };
+
+    const shouldHideRankingTicker = (item) => Number(item?.pctValue) <= -99.995;
+
+    const getClassRankingItems = (hoverTs = state.classHoverTs) => {
+      const series = state.classCurrentSeries || [];
+      if (!series.length) return { items: [], targetTs: null };
+
+      const latestTs = getLatestSeriesTimestamp(series);
+      const targetTs = Number.isFinite(hoverTs) ? hoverTs : latestTs;
+      if (!Number.isFinite(targetTs) || targetTs <= 0) return { items: [], targetTs: null };
+
+      const items = series
+        .map((dataset) => {
+          const currentValue = Number(getPointValueAtOrBefore(dataset?.data, targetTs));
+          const endValue = Number(getLastFinitePointValue(dataset?.data));
+          return {
+            name: dataset?.label || "Investment",
+            ticker: getTickerBadgeLabel(dataset?.label),
+            color: dataset?.borderColor || "#0071e3",
+            value: Number.isFinite(currentValue) ? currentValue : 0,
+            endValue: Number.isFinite(endValue) ? endValue : 0,
+            pctValue: getDatasetPercentAtTimestamp(dataset, targetTs),
+          };
+        })
+        .filter((item) => !shouldHideRankingTicker(item))
+        .sort((a, b) => {
+          if (b.value !== a.value) return b.value - a.value;
+          if (b.endValue !== a.endValue) return b.endValue - a.endValue;
+          return String(a.name).localeCompare(String(b.name));
+        });
+
+      return { items, targetTs };
+    };
+
+    const getMinMax = (values = []) => {
+      let min = Infinity;
+      let max = -Infinity;
+      for (const value of values) {
+        const num = Number(value);
+        if (!Number.isFinite(num)) continue;
+        if (num < min) min = num;
+        if (num > max) max = num;
+      }
+      if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: 0, max: 0 };
+      return { min, max };
+    };
+
+    const getPointMinMax = (points = []) => {
+      let min = Infinity;
+      let max = -Infinity;
+      for (const point of points) {
+        const value = point?.y;
+        if (typeof value !== "number" || !Number.isFinite(value)) continue;
+        if (value < min) min = value;
+        if (value > max) max = value;
+      }
+      if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: 0, max: 0 };
+      return { min, max };
+    };
+
+    const getRangeWithPad = (values = [], pad = 0.06) => {
+      let { min, max } = getMinMax(values);
+      if (min === max) {
+        const bump = Math.max(Math.abs(min) || 1, 1);
+        min -= bump;
+        max += bump;
+      } else {
+        const delta = (max - min) * pad;
+        min -= delta;
+        max += delta;
+      }
+      return { min, max };
+    };
+
+    const getDatasetsYValues = (datasets = []) => {
+      const values = [];
+      datasets.forEach((dataset) => {
+        (dataset?.data || []).forEach((point) => {
+          const value = point?.y;
+          if (typeof value === "number" && Number.isFinite(value)) values.push(value);
+        });
+      });
+      return values;
+    };
+
+    const getClassChartYScale = (datasets = []) => {
+      const values = getDatasetsYValues(datasets);
+      const hiddenScaleBase = {
+        id: CLASS_CHART_Y_AXIS_ID,
+        axis: "y",
+        type: "linear",
+        display: false,
+        position: "left",
+        grid: { display: false, drawTicks: false },
+        gridLines: { display: false, drawTicks: false },
+        ticks: {
+          display: false,
+          mirror: false,
+          maxTicksLimit: getChartTickLimit(),
+          padding: 0,
+          callback: () => "",
+          color: "transparent",
+          font: { size: getAxisTickFontSize(), weight: "600" },
+        },
+        border: { display: false },
+      };
+
+      if (!values.length) {
+        return {
+          ...hiddenScaleBase,
+          min: state.classValueMode === "pct" ? -1 : 0,
+          max: 1,
+        };
+      }
+
+      const range = getRangeWithPad(values, 0.08);
+      const min = state.classValueMode === "pct" ? Math.min(range.min, 0) : range.min;
+      const max = state.classValueMode === "pct" ? Math.max(range.max, 0) : range.max;
+
+      return {
+        ...hiddenScaleBase,
+        min,
+        max,
+      };
+    };
+
+    const getClassChartScales = (datasets = []) => {
+      const yScale = getClassChartYScale(datasets);
+      const scales = {
+        x: buildTimeAxisScale({ drawTicks: true, border: true }),
+        y: { ...yScale, id: "y" },
+        [CLASS_CHART_Y_AXIS_ID]: yScale,
+      };
+      if (String(window.Chart?.version || "").startsWith("2.")) {
+        scales.yAxes = [yScale];
+      }
+      return scales;
+    };
+
+    const forEachBusinessDay = (startTs, endTs, iteratee) => {
+      for (let ts = startTs; ts <= endTs; ts += DAY_MS) {
+        if (isWeekend(ts)) continue;
+        iteratee(ts);
+      }
+    };
+
+    function renderHoldings() {
+      const canvas = holdingsEls.donutCanvas;
+      const list = holdingsEls.legendList;
+      const empty = holdingsEls.legendEmpty;
+      if (!canvas || !list) return;
+
+      const holdings = (state.holdingsBreakdown || []).filter((h) => Number.isFinite(h.value) && h.value > 0);
+      if (!(state.holdingsExcludedKeys instanceof Set)) {
+        state.holdingsExcludedKeys = new Set(state.holdingsExcludedKeys || []);
+      }
+      const validKeys = new Set(holdings.map(getHoldingKey));
+      Array.from(state.holdingsExcludedKeys).forEach((key) => {
+        if (!validKeys.has(key)) state.holdingsExcludedKeys.delete(key);
+      });
+      const visibleHoldings = holdings.filter((holding) => !state.holdingsExcludedKeys.has(getHoldingKey(holding)));
+      state.holdingsVisibleBreakdown = visibleHoldings;
+      if (!holdings.length) {
+        if (state.holdingsChart) { state.holdingsChart.destroy(); state.holdingsChart = null; }
+        state.holdingsActiveIndex = null;
+        state.holdingsVisibleBreakdown = [];
+        setHoldingsCenter(0);
+        list.innerHTML = "";
+        if (empty) empty.hidden = false;
+        postEmbedHeight();
+        return;
+      }
+      if (empty) empty.hidden = true;
+
+      const labels = visibleHoldings.map((h) => h.name);
+      const dataValues = visibleHoldings.map((h) => h.value);
+      const bg = visibleHoldings.map((h) => withAlpha(h.color || "#0071e3", 0.9));
+      const borders = visibleHoldings.map((h) => withAlpha(h.color || "#0071e3", 1));
+      const total = dataValues.reduce((sum, v) => sum + v, 0);
+      setHoldingsCenter(total, "Total value");
+
+      if (!visibleHoldings.length) {
+        if (state.holdingsChart) {
+          state.holdingsChart.destroy();
+          state.holdingsChart = null;
+        }
+      } else if (!state.holdingsChart) {
+        state.holdingsChart = new Chart(canvas.getContext("2d"), {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [{
+              data: dataValues,
+              backgroundColor: bg,
+              borderColor: borders,
+              borderWidth: 2,
+              hoverOffset: 0,
+              cutout: "60%",
+            }],
+          },
+          options: {
+            layout: { padding: 12 },
+            animation: { duration: 700, easing: "easeOutQuart", animateScale: true, animateRotate: true },
+            transitions: { active: { animation: { duration: 0 } } },
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            onHover: (_, activeElements) => {
+              const nextIndex = activeElements?.length ? activeElements[0].index : null;
+              setActiveHoldingIndex(nextIndex);
+            },
+          },
+        });
+      } else {
+        state.holdingsChart.data.labels = labels;
+        state.holdingsChart.data.datasets[0].data = dataValues;
+        state.holdingsChart.data.datasets[0].backgroundColor = bg;
+        state.holdingsChart.data.datasets[0].borderColor = borders;
+        state.holdingsChart.data.datasets[0].hoverOffset = 0;
+        state.holdingsChart.options.animation = { duration: 500, easing: "easeOutQuad", animateScale: true, animateRotate: true };
+        state.holdingsChart.options.transitions = { active: { animation: { duration: 0 } } };
+        state.holdingsChart.options.onHover = (_, activeElements) => {
+          const nextIndex = activeElements?.length ? activeElements[0].index : null;
+          setActiveHoldingIndex(nextIndex);
+        };
+        state.holdingsChart.update();
+      }
+
+      const items = holdings.map((item, index) => {
+        const key = getHoldingKey(item);
+        const isExcluded = state.holdingsExcludedKeys.has(key);
+        const pct = isExcluded ? "Excluded" : total ? `${((item.value / total) * 100).toFixed(1)}%` : "—";
+        const dotColor = withAlpha(item.color || "#0071e3", 0.9);
+        const borderColor = withAlpha(item.color || "#0071e3", 1);
+        const rowClasses = `legend-item holdings-row${isExcluded ? " is-excluded" : ""}`;
+        return `
+          <div class="${rowClasses}" data-holding-index="${index}" data-holding-key="${escapeHtml(key)}" role="button" tabindex="0" aria-pressed="${!isExcluded}" style="--holding-accent:${dotColor}; --holding-outline:${withAlpha(item.color || "#0071e3", 0.16)}">
+            <span class="legend-dot" style="background:${dotColor}; border-color:${borderColor}"></span>
+            <span class="legend-name">${escapeHtml(item.name)}</span>
+            <span class="legend-meta">
+              <span class="legend-value">${currencyFmt.format(item.value)}</span>
+              <span class="legend-pct">${pct}</span>
+            </span>
+          </div>
+        `;
+      });
+      list.innerHTML = items.join("");
+      list.querySelectorAll("[data-holding-key]").forEach((row) => {
+        const toggleHolding = () => {
+          const key = row.dataset.holdingKey;
+          if (!key) return;
+          if (state.holdingsExcludedKeys.has(key)) {
+            state.holdingsExcludedKeys.delete(key);
+          } else {
+            state.holdingsExcludedKeys.add(key);
+          }
+          state.holdingsActiveIndex = null;
+          renderHoldings();
+        };
+        row.addEventListener("click", toggleHolding);
+        row.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          toggleHolding();
+        });
+      });
+      const nextActiveIndex =
+        Number.isInteger(state.holdingsActiveIndex) && state.holdingsActiveIndex < visibleHoldings.length
+          ? state.holdingsActiveIndex
+          : null;
+      setActiveHoldingIndex(nextActiveIndex);
+      postEmbedHeight();
+    }
+
+    const buildOpenLots = (investment) => {
+      const fallbackStartTs =
+        toDayTimestamp(investment?.purchaseDate || investment?.date) ??
+        toDayTimestamp(Date.now());
+      const transactions = ensureTransactionsForInv(investment, fallbackStartTs)
+        .slice()
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+      const lots = [];
+
+      transactions.forEach((transaction) => {
+        const shares = Number(transaction?.shares);
+        const price = Number(transaction?.price);
+        const dayTs = toDayTimestamp(
+          transaction?.date || investment?.purchaseDate || investment?.date || fallbackStartTs
+        );
+        if (!Number.isFinite(shares) || shares <= 0 || !Number.isFinite(dayTs)) return;
+
+        if (transaction?.type === "sell") {
+          let remaining = shares;
+          for (const lot of lots) {
+            if (remaining <= 1e-9) break;
+            const consumed = Math.min(lot.shares, remaining);
+            lot.shares -= consumed;
+            remaining -= consumed;
+          }
+          return;
+        }
+
+        if (!Number.isFinite(price) || price < 0) return;
+        lots.push({ shares, price, dayTs });
+      });
+
+      return lots.filter((lot) => lot.shares > 1e-9);
+    };
+
+    const computeStockAnalyticsRows = ({
+      investments = [],
+      assetClasses = [],
+      cashTotal = 0,
+      asOfTs = Math.floor(Date.now() / DAY_MS) * DAY_MS,
+    } = {}) => {
+      const rowsByTicker = new Map();
+
+      investments.forEach((investment) => {
+        if (!isStockInvestment(investment, assetClasses)) return;
+
+        const lots = buildOpenLots(investment);
+        const sharesHeld = lots.reduce((sum, lot) => sum + lot.shares, 0);
+        if (!(sharesHeld > 0)) return;
+
+        const livePriceCandidate = Number(investment?.price);
+        const livePrice =
+          Number.isFinite(livePriceCandidate) && livePriceCandidate > 0
+            ? livePriceCandidate
+            : Number(lots[lots.length - 1]?.price);
+        if (!Number.isFinite(livePrice) || livePrice <= 0) return;
+
+        const ticker = String(investment?.ticker || investment?.symbol || investment?.name || "—")
+          .trim()
+          .toUpperCase();
+        const key = ticker || "—";
+
+        if (!rowsByTicker.has(key)) {
+          rowsByTicker.set(key, {
+            ticker: key,
+            currentValue: 0,
+            costBasis: 0,
+            shares: 0,
+            weightedShareDays: 0,
+            weightedPctPerDay: 0,
+          });
+        }
+
+        const row = rowsByTicker.get(key);
+        row.currentValue += getPositionValue({ investment, price: livePrice, quantity: sharesHeld });
+
+        lots.forEach((lot) => {
+          row.shares += lot.shares;
+          row.costBasis += getPositionValue({ investment, price: lot.price, quantity: lot.shares });
+          const heldDays = Math.max(0, (asOfTs - lot.dayTs) / DAY_MS);
+          row.weightedShareDays += lot.shares * heldDays;
+
+          if (lot.price > 0) {
+            const lotGainPct = ((livePrice - lot.price) / lot.price) * 100;
+            row.weightedPctPerDay += lot.shares * (lotGainPct / Math.max(heldDays, 1));
+          }
+        });
+      });
+
+      const rows = Array.from(rowsByTicker.values())
+        .map((row) => {
+          const gainDollar = row.currentValue - row.costBasis;
+          return {
+            ticker: row.ticker,
+            currentValue: row.currentValue,
+            gainDollar,
+            gainPct: row.costBasis > 0 ? (gainDollar / row.costBasis) * 100 : null,
+            avgHoldingDays: row.shares > 0 ? row.weightedShareDays / row.shares : null,
+            avgPctGainPerDay: row.shares > 0 ? row.weightedPctPerDay / row.shares : null,
+            pctPortfolioExCash: null,
+            pctPortfolioInclCash: null,
+          };
+        });
+
+      const stockOnlyTotal = rows.reduce((sum, row) => sum + (Number(row.currentValue) || 0), 0);
+      const totalWithCash = stockOnlyTotal + Math.max(0, Number(cashTotal) || 0);
+
+      rows.forEach((row) => {
+        row.pctPortfolioExCash = stockOnlyTotal > 0 ? (row.currentValue / stockOnlyTotal) * 100 : null;
+        row.pctPortfolioInclCash = totalWithCash > 0 ? (row.currentValue / totalWithCash) * 100 : null;
+      });
+
+      return rows.sort((a, b) => {
+        const byPortfolio = (Number(b.pctPortfolioInclCash) || 0) - (Number(a.pctPortfolioInclCash) || 0);
+        if (Math.abs(byPortfolio) > 1e-9) return byPortfolio;
+        return (Number(b.currentValue) || 0) - (Number(a.currentValue) || 0);
+      });
+    };
+
+    const computeStockLotRows = ({
+      investments = [],
+      assetClasses = [],
+      asOfTs = Math.floor(Date.now() / DAY_MS) * DAY_MS,
+    } = {}) => {
+      const lots = [];
+
+      investments.forEach((investment) => {
+        if (!isOpenLotInvestment(investment, assetClasses)) return;
+
+        const openLots = buildOpenLots(investment);
+        if (!openLots.length) return;
+
+        const livePriceCandidate = Number(investment?.price);
+        const fallbackPrice = Number(openLots[openLots.length - 1]?.price);
+        const livePrice =
+          Number.isFinite(livePriceCandidate) && livePriceCandidate > 0
+            ? livePriceCandidate
+            : fallbackPrice;
+        if (!Number.isFinite(livePrice) || livePrice <= 0) return;
+
+        const ticker = String(investment?.ticker || investment?.symbol || investment?.name || "—")
+          .trim()
+          .toUpperCase();
+        const tickerKey = ticker || "—";
+
+        openLots.forEach((lot, index) => {
+          if (!(Number(lot?.shares) > 0) || !Number.isFinite(Number(lot?.price)) || !Number.isFinite(Number(lot?.dayTs))) {
+            return;
+          }
+
+          const shares = Number(lot.shares);
+          const purchasePrice = Number(lot.price);
+          const purchaseDateTs = Number(lot.dayTs);
+          const costBasis = getPositionValue({ investment, price: purchasePrice, quantity: shares });
+          const currentValue = getPositionValue({ investment, price: livePrice, quantity: shares });
+
+          lots.push({
+            rowId: `${investment?.id || tickerKey}-${purchaseDateTs}-${index}`,
+            ticker: tickerKey,
+            shares,
+            purchaseDateTs,
+            purchasePrice,
+            costBasis,
+            currentValue,
+          });
+        });
+      });
+
+      const totalOpenValue = lots.reduce((sum, lot) => sum + (Number(lot.currentValue) || 0), 0);
+
+      return lots
+        .map((lot) => {
+          const gainDollar = lot.currentValue - lot.costBasis;
+          const gainPct = lot.costBasis > 0 ? (gainDollar / lot.costBasis) * 100 : null;
+          const heldDays = Math.max(0, (asOfTs - lot.purchaseDateTs) / DAY_MS);
+          return {
+            rowId: lot.rowId,
+            ticker: lot.ticker,
+            shares: lot.shares,
+            purchaseDateTs: lot.purchaseDateTs,
+            purchaseDateLabel: Number.isFinite(lot.purchaseDateTs) ? utcDateFmt.format(lot.purchaseDateTs) : "—",
+            purchasePrice: lot.purchasePrice,
+            costBasis: lot.costBasis,
+            currentValue: lot.currentValue,
+            holdingDays: heldDays,
+            averageCost: lot.shares > 0 ? lot.costBasis / lot.shares : null,
+            gainPct,
+            avgPctGainPerDay: Number.isFinite(gainPct) ? gainPct / Math.max(heldDays, 1) : null,
+            pctPortfolioExCash: totalOpenValue > 0 ? (lot.currentValue / totalOpenValue) * 100 : null,
+            gainDollar,
+          };
+        })
+        .sort((a, b) => {
+          const byDate = (Number(b.purchaseDateTs) || 0) - (Number(a.purchaseDateTs) || 0);
+          if (Math.abs(byDate) > 1e-9) return byDate;
+          const byTicker = String(a.ticker || "").localeCompare(String(b.ticker || ""));
+          if (byTicker !== 0) return byTicker;
+          return (Number(b.gainDollar) || 0) - (Number(a.gainDollar) || 0);
+        });
+    };
+
+    const groupStockLotRows = (rows = []) => {
+      const sourceRows = Array.isArray(rows) ? rows : [];
+      const totalOpenValue = sourceRows.reduce((sum, row) => sum + (Number(row.currentValue) || 0), 0);
+      const grouped = new Map();
+
+      sourceRows.forEach((row) => {
+        const key = row?.ticker || "—";
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            rowId: `group-${key}`,
+            ticker: key,
+            shares: 0,
+            currentValue: 0,
+            costBasis: 0,
+            gainDollar: 0,
+            holdingDaysWeighted: 0,
+            avgDailyWeighted: 0,
+            avgDailyWeight: 0,
+            purchaseDateTs: null,
+            lotCount: 0,
+          });
+        }
+
+        const entry = grouped.get(key);
+        const shares = Number(row.shares) || 0;
+        const currentValue = Number(row.currentValue) || 0;
+        const costBasis = Number(row.costBasis) || 0;
+        const holdingDays = Number(row.holdingDays);
+        const avgPctGainPerDay = Number(row.avgPctGainPerDay);
+        const purchaseDateTs = Number(row.purchaseDateTs);
+
+        entry.shares += shares;
+        entry.currentValue += currentValue;
+        entry.costBasis += costBasis;
+        entry.lotCount += 1;
+        if (Number.isFinite(holdingDays)) entry.holdingDaysWeighted += holdingDays * shares;
+        if (Number.isFinite(avgPctGainPerDay) && costBasis > 0) {
+          entry.avgDailyWeighted += avgPctGainPerDay * costBasis;
+          entry.avgDailyWeight += costBasis;
+        }
+        if (Number.isFinite(purchaseDateTs)) {
+          entry.purchaseDateTs =
+            Number.isFinite(entry.purchaseDateTs) && entry.purchaseDateTs < purchaseDateTs
+              ? entry.purchaseDateTs
+              : purchaseDateTs;
+        }
+      });
+
+      return Array.from(grouped.values()).map((entry) => {
+        const gainDollar = entry.currentValue - entry.costBasis;
+        const gainPct = entry.costBasis > 0 ? (gainDollar / entry.costBasis) * 100 : null;
+        return {
+          rowId: entry.rowId,
+          ticker: entry.ticker,
+          shares: entry.shares,
+          currentValue: entry.currentValue,
+          purchaseDateTs: entry.purchaseDateTs,
+          purchaseDateLabel:
+            entry.lotCount === 1 && Number.isFinite(entry.purchaseDateTs)
+              ? utcDateFmt.format(entry.purchaseDateTs)
+              : `${entry.lotCount} lots`,
+          holdingDays: entry.shares > 0 ? entry.holdingDaysWeighted / entry.shares : null,
+          averageCost: entry.shares > 0 ? entry.costBasis / entry.shares : null,
+          costBasis: entry.costBasis,
+          avgPctGainPerDay: entry.avgDailyWeight > 0 ? entry.avgDailyWeighted / entry.avgDailyWeight : null,
+          gainDollar,
+          gainPct,
+          pctPortfolioExCash: totalOpenValue > 0 ? (entry.currentValue / totalOpenValue) * 100 : null,
+        };
+      });
+    };
+
+    const getHoldingsPnlAxisBounds = (values = []) => {
+      const finiteValues = values.filter((value) => Number.isFinite(value));
+      if (!finiteValues.length) return { min: -1, max: 1 };
+
+      const rawMin = Math.min(...finiteValues);
+      const rawMax = Math.max(...finiteValues);
+      const span = rawMax - rawMin;
+      const padding = span > 0 ? span * 0.12 : Math.max(Math.abs(rawMax), Math.abs(rawMin), 1) * 0.18;
+      let min = rawMin < 0 ? rawMin - padding : 0;
+      let max = rawMax > 0 ? rawMax + padding : 0;
+
+      if (min === max) {
+        const fallbackPadding = Math.max(Math.abs(rawMax), 1) * 0.25;
+        min -= fallbackPadding;
+        max += fallbackPadding;
+      }
+
+      return { min, max };
+    };
+
+    function renderHoldingsPnlChart() {
+      const panel = holdingsEls.pnlPanel;
+      const canvas = holdingsEls.pnlCanvas;
+      const empty = holdingsEls.pnlEmpty;
+      if (!panel || !canvas) return;
+
+      const rows = groupStockLotRows(state.stockLots || [])
+        .filter((row) => Number.isFinite(row?.gainDollar) && Number(row?.currentValue) > 0)
+        .sort((a, b) => {
+          const gainDiff = (Number(b.gainDollar) || 0) - (Number(a.gainDollar) || 0);
+          if (Math.abs(gainDiff) > 1e-9) return gainDiff;
+          return String(a?.ticker || "").localeCompare(String(b?.ticker || ""));
+        });
+
+      if (!rows.length) {
+        panel.hidden = true;
+        if (empty) empty.hidden = false;
+        if (state.holdingsPnlChart) {
+          state.holdingsPnlChart.destroy();
+          state.holdingsPnlChart = null;
+        }
+        postEmbedHeight();
+        return;
+      }
+
+      panel.hidden = false;
+      if (empty) empty.hidden = true;
+
+      const labels = rows.map((row) => row.ticker || "—");
+      const values = rows.map((row) => Number(row.gainDollar) || 0);
+      const axisBounds = getHoldingsPnlAxisBounds(values);
+      const gainColor = withAlpha("#34c759", 0.88);
+      const lossColor = withAlpha("#ff3b30", 0.88);
+      const gainBorder = "#34c759";
+      const lossBorder = "#ff3b30";
+      const backgroundColor = values.map((value) => (value >= 0 ? gainColor : lossColor));
+      const borderColor = values.map((value) => (value >= 0 ? gainBorder : lossBorder));
+
+      const data = {
+        labels,
+        datasets: [{
+          label: "Total Gain/Loss",
+          data: values,
+          backgroundColor,
+          borderColor,
+          borderWidth: 1,
+          borderRadius: 5,
+          borderSkipped: false,
+          maxBarThickness: isPhoneViewport() ? 34 : 54,
+        }],
+      };
+      const options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 220, easing: "easeOutQuart" },
+        transitions: {
+          active: { animation: { duration: 180, easing: "easeOutQuart" } },
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#fff",
+            titleColor: "#1d1d1f",
+            bodyColor: "#1d1d1f",
+            borderColor: "rgba(15, 23, 42, 0.1)",
+            borderWidth: 1,
+            cornerRadius: 8,
+            caretSize: 6,
+            caretPadding: 8,
+            padding: 12,
+            displayColors: false,
+            titleFont: { size: 12, weight: "700" },
+            bodyFont: { size: 13, weight: "700" },
+            boxPadding: 0,
+            callbacks: {
+              label: (context) => `Gain/Loss: ${formatSignedCurrency(Number(context.parsed?.y) || 0)}`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: "#5f6368",
+              font: { size: isPhoneViewport() ? 10 : 12, weight: "600" },
+              maxRotation: 40,
+              minRotation: isPhoneViewport() ? 35 : 25,
+            },
+            border: { display: true, color: "rgba(100,116,139,0.28)" },
+          },
+          y: {
+            min: axisBounds.min,
+            max: axisBounds.max,
+            grid: { color: "rgba(15, 23, 42, 0.08)" },
+            ticks: {
+              color: "#5f6368",
+              font: { size: isPhoneViewport() ? 10 : 12, weight: "600" },
+              callback: (value) => currencyFmt.format(Number(value) || 0),
+            },
+            border: { display: true, color: "rgba(100,116,139,0.28)" },
+          },
+        },
+      };
+
+      if (!state.holdingsPnlChart) {
+        state.holdingsPnlChart = new Chart(canvas.getContext("2d"), {
+          type: "bar",
+          data,
+          options,
+        });
+      } else {
+        state.holdingsPnlChart.data = data;
+        state.holdingsPnlChart.options = options;
+        state.holdingsPnlChart.update();
+      }
+      postEmbedHeight();
+    }
+
+    function renderStockAnalytics() {
+      const section = els.stockAnalyticsSection;
+      const body = els.stockAnalyticsBody;
+      if (!section || !body) return;
+
+      const rows = Array.isArray(state.stockAnalytics) ? state.stockAnalytics : [];
+      syncStockAnalyticsSortUi();
+      if (!rows.length) {
+        section.hidden = true;
+        body.innerHTML = `<tr><td colspan="7" class="analytics-empty">No open stock positions yet.</td></tr>`;
+        return;
+      }
+
+      section.hidden = false;
+      body.innerHTML = sortStockAnalyticsRows(rows)
+        .map(
+          (row) => `
+            <tr>
+              <td class="ticker">${escapeHtml(row.ticker)}</td>
+              <td class="num ${getMetricToneClass(row.gainDollar)}">${formatSignedCurrency(row.gainDollar)}</td>
+              <td class="num ${getMetricToneClass(row.gainPct)}">${formatSignedPercent(row.gainPct)}</td>
+              <td class="num">${formatHoldingDays(row.avgHoldingDays)}</td>
+              <td class="num ${getMetricToneClass(row.avgPctGainPerDay)}">${formatSignedPercent(row.avgPctGainPerDay)}</td>
+              <td class="num">${formatPercent(row.pctPortfolioExCash)}</td>
+              <td class="num">${formatPercent(row.pctPortfolioInclCash)}</td>
+            </tr>
+          `
+        )
+        .join("");
+      postEmbedHeight();
+    }
+
+    const getCurrentStockHoldingSymbols = () => {
+      const symbols = new Set();
+      (Array.isArray(state.stockAnalytics) ? state.stockAnalytics : []).forEach((row) => {
+        addRankingSymbolAlias(symbols, normalizeRankingSymbol(row?.ticker || ""));
+      });
+      (Array.isArray(state.holdingsBreakdown) ? state.holdingsBreakdown : []).forEach((holding) => {
+        if (!matchesStockName(holding?.className || "")) return;
+        addRankingSymbolAlias(symbols, normalizeRankingSymbol(holding?.name || ""));
+      });
+      return symbols;
+    };
+
+    const getStockRankingRows = () => {
+      const rows = Array.isArray(state.quantAnalysis?.stockRanking?.rows)
+        ? state.quantAnalysis.stockRanking.rows
+        : [];
+      const holdingSymbols = getCurrentStockHoldingSymbols();
+      if (!holdingSymbols.size || !rows.length) return [];
+
+      const scores = rows.map((row) => Number(row.score)).filter(Number.isFinite);
+      if (!scores.length) return [];
+      const min = Math.min(...scores);
+      const max = Math.max(...scores);
+      const span = max - min;
+
+      return rows
+        .filter((row) => holdingSymbols.has(normalizeRankingSymbol(row.symbol)))
+        .map((row) => {
+          const rawScore = Number(row.score);
+          const pointScore = span > 1e-12 && Number.isFinite(rawScore)
+            ? ((rawScore - min) / span) * 100
+            : 50;
+          const pointImpacts = {};
+          FACTORS.forEach((factor) => {
+            const contribution = Number(row.contributions?.[factor.key]);
+            pointImpacts[factor.key] = span > 1e-12 && Number.isFinite(contribution)
+              ? (contribution / span) * 100
+              : 0;
+          });
+          return { ...row, rawScore, pointScore, pointImpacts };
+        })
+        .sort((a, b) => b.pointScore - a.pointScore || String(a.symbol || "").localeCompare(String(b.symbol || "")))
+        .map((row, index) => ({ ...row, holdingRank: index + 1 }));
+    };
+
+    const renderStockRankingChart = (rows = getStockRankingRows()) => {
+      const canvas = els.stockRankingCanvas;
+      if (!canvas || !window.Chart) return;
+
+      if (!rows.length) {
+        if (state.stockRankingChart) {
+          state.stockRankingChart.destroy();
+          state.stockRankingChart = null;
+        }
+        return;
+      }
+
+      if (els.stockRankingChartWrap) {
+        els.stockRankingChartWrap.style.height = `${Math.max(280, rows.length * 24 + 90)}px`;
+      }
+
+      const data = rows.map((row) => Number(row.pointScore));
+      const colors = data.map((value) => value >= 50 ? "rgba(21,128,61,0.82)" : "rgba(185,28,28,0.82)");
+      const borderColors = data.map((value) => value >= 50 ? "#15803d" : "#b91c1c");
+      const chartData = {
+        labels: rows.map((row) => `${row.holdingRank}. ${row.symbol}`),
+        datasets: [{
+          label: "Factor Score",
+          data,
+          backgroundColor: colors,
+          borderColor: borderColors,
+          borderWidth: 1,
+          borderRadius: 6,
+          barPercentage: 0.72,
+          categoryPercentage: 0.78,
+        }],
+      };
+      const options = {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "nearest", axis: "y", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+        },
+        scales: {
+          x: {
+            min: 0,
+            max: 100,
+            grid: { color: "rgba(15,23,42,0.06)", drawTicks: false },
+            border: { display: false },
+            ticks: {
+              color: "rgba(100,116,139,0.85)",
+              font: { size: isPhoneViewport() ? 10 : 11 },
+              callback: (value) => formatRankingNumber(value, 0),
+            },
+          },
+          y: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: "rgba(15,23,42,0.72)",
+              font: { size: isPhoneViewport() ? 10 : 11, weight: 700 },
+            },
+          },
+        },
+      };
+
+      if (!state.stockRankingChart) {
+        state.stockRankingChart = new Chart(canvas.getContext("2d"), {
+          type: "bar",
+          data: chartData,
+          options,
+        });
+      } else {
+        state.stockRankingChart.data = chartData;
+        state.stockRankingChart.options = options;
+        state.stockRankingChart.update();
+      }
+    };
+
+    const renderStockRankingTable = (rows = getStockRankingRows()) => {
+      const head = els.stockRankingHead;
+      const body = els.stockRankingBody;
+      if (!head || !body) return;
+
+      const headerRow = document.createElement("tr");
+      headerRow.innerHTML = `
+        <th>Rank</th>
+        <th>Holding</th>
+        <th class="num">Score / 100</th>
+        ${FACTORS.map((factor) => `<th class="num">${escapeHtml(factor.label)} impact</th>`).join("")}
+      `;
+      head.replaceChildren(headerRow);
+
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="${3 + FACTORS.length}" class="analytics-empty">No current stock holdings matched the factor ranking data.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map((row) => `
+        <tr>
+          <td>${row.holdingRank}</td>
+          <td class="ticker">${escapeHtml(row.symbol || "")}</td>
+          <td class="num ${row.pointScore >= 50 ? "metric-up" : "metric-down"}">${formatRankingNumber(row.pointScore, 1)}</td>
+          ${FACTORS.map((factor) => {
+            const impact = Number(row.pointImpacts?.[factor.key]);
+            const z = Number(row.zFactors?.[factor.key]);
+            return `<td class="num ${getMetricToneClass(impact)}">${formatRankingNumber(impact, 1)} pts / z ${formatRankingNumber(z, 2)}</td>`;
+          }).join("")}
+        </tr>
+      `).join("");
+    };
+
+    function renderStockRanking() {
+      const section = els.stockRankingSection;
+      if (!section) return;
+      if (!isEmbed) {
+        section.hidden = true;
+        return;
+      }
+
+      const rows = getStockRankingRows();
+      const hasStockHoldings =
+        Boolean((state.stockAnalytics || []).length) ||
+        (state.holdingsBreakdown || []).some((holding) => matchesStockName(holding?.className || ""));
+      section.hidden = !rows.length && !hasStockHoldings;
+      if (els.stockRankingChartWrap) els.stockRankingChartWrap.hidden = !rows.length;
+      if (els.stockRankingEmpty) els.stockRankingEmpty.hidden = Boolean(rows.length);
+      renderStockRankingChart(rows);
+      renderStockRankingTable(rows);
+      postEmbedHeight();
+    }
+
+    function renderStockLots() {
+      const section = els.stockLotsSection;
+      const body = els.stockLotsBody;
+      if (!section || !body) return;
+
+      const rows = Array.isArray(state.stockLots) ? state.stockLots : [];
+      syncStockLotsToggleUi();
+      syncStockLotsSortUi();
+      if (!rows.length) {
+        section.hidden = true;
+        body.innerHTML = `<tr><td colspan="11" class="analytics-empty">No open lots yet.</td></tr>`;
+        return;
+      }
+
+      const displayRows = state.stockLotsCollapsed ? groupStockLotRows(rows) : rows;
+      section.hidden = false;
+      body.innerHTML = sortStockLotRows(displayRows)
+        .map(
+          (row) => `
+            <tr>
+              <td class="ticker">${escapeHtml(row.ticker)}</td>
+              <td class="num">${Number.isFinite(row.currentValue) ? currencyFmt.format(row.currentValue) : "—"}</td>
+              <td class="num">${sharesFmt.format(row.shares)}</td>
+              <td>${escapeHtml(row.purchaseDateLabel)}</td>
+              <td class="num">${formatHoldingDays(row.holdingDays)}</td>
+              <td class="num">${Number.isFinite(row.averageCost) ? currencyFmt.format(row.averageCost) : "—"}</td>
+              <td class="num">${Number.isFinite(row.costBasis) ? currencyFmt.format(row.costBasis) : "—"}</td>
+              <td class="num ${getMetricToneClass(row.avgPctGainPerDay)}">${formatSignedPercent(row.avgPctGainPerDay)}</td>
+              <td class="num ${getMetricToneClass(row.gainDollar)}">${formatSignedCurrency(row.gainDollar)}</td>
+              <td class="num ${getMetricToneClass(row.gainPct)}">${formatSignedPercent(row.gainPct)}</td>
+              <td class="num">${formatPercent(row.pctPortfolioExCash)}</td>
+            </tr>
+          `
+        )
+        .join("");
+      postEmbedHeight();
+    }
+
+    function initChart() {
+      const canvas = document.getElementById('portfolioChart');
+      if (!canvas) return;
+      state.chart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          datasets: [styleLineDataset({
+            data: [],
+          }, {
+            pointHoverRadius: 5,
+            pointHoverBorderWidth: 3,
+            pointHoverBorderColor: "#fff",
+          })]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false, 
+          parsing: false,   
+          normalized: true, 
+          interaction: { mode: 'index', intersect: false, axis: 'x' },
+          plugins: { legend: { display: false }, tooltip: { enabled: false, external: handleTooltip } },
+          scales: {
+            x: buildTimeAxisScale(),
+            y: {
+              position: 'right',
+              grid: { color: 'rgba(0,0,0,0.04)' },
+              ticks: { display: false },
+              border: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function updateDisplay(accountValue, profitValue, time, percentValue) {
+      const safeAccountValue = Number.isFinite(accountValue) ? accountValue : 0;
+      const safeProfitValue = Number.isFinite(profitValue) ? profitValue : 0;
+      const safePercent = Number.isFinite(percentValue) ? percentValue : 0;
+
+      if (safeAccountValue !== state.lastVal) {
+        els.main.textContent = currencyFmt.format(safeAccountValue);
+        state.lastVal = safeAccountValue;
+      }
+      if (safeProfitValue !== state.lastProfit) {
+        if (els.profit) {
+          els.profit.textContent = formatSignedCurrency(safeProfitValue);
+          els.profit.className = `hero-profit ${safeProfitValue > 0 ? "up" : safeProfitValue < 0 ? "down" : "neutral"}`;
+        }
+        state.lastProfit = safeProfitValue;
+      }
+      if (time !== state.lastDate) {
+        els.date.textContent = Number.isFinite(time) ? dateFmt.format(time) : "";
+        state.lastDate = time;
+      }
+      const deltaSig = safePercent.toFixed(2);
+      if (deltaSig !== state.lastDelta) {
+        if (safePercent > 0) {
+          els.delta.textContent = formatPercentValue(safePercent, { withSign: true });
+          els.delta.className = "hero-delta up";
+        } else if (safePercent < 0) {
+          els.delta.textContent = formatPercentValue(safePercent);
+          els.delta.className = "hero-delta down";
+        } else {
+          els.delta.textContent = formatPercentValue(0);
+          els.delta.className = "hero-delta neutral";
+        }
+        state.lastDelta = deltaSig;
+      }
+    }
+
+    function handleTooltip(ctx) {
+      const model = ctx.tooltip;
+      if (!model || model.opacity === 0 || !model.dataPoints?.length) {
+        updateHeaderFromRange();
+        return;
+      }
+      const pt = model.dataPoints[0].raw;
+      if (!pt) {
+        updateHeaderFromRange();
+        return;
+      }
+      updateDisplay(Number(pt.value) || 0, pt.gain, pt.x, pt.y);
+    }
+
+    function updateHeaderFromRange() {
+      const headerPoint = getHeaderPointAtOrBefore();
+      const performancePoint = getPerformancePointAtOrBefore(Number(headerPoint?.x) || Infinity);
+      const time = Number(performancePoint?.x) || Number(headerPoint?.x) || null;
+      updateDisplay(
+        Number(performancePoint?.value) || 0,
+        Number(performancePoint?.gain) || 0,
+        time,
+        Number(performancePoint?.y) || 0
+      );
+    }
+
+    function setRange(range) {
+      state.currentRange = range || state.currentRange || "365d";
+      const startTime = getRangeStart(state.currentRange);
+      const headerSource = startTime > 0
+        ? state.totalValueSeries.filter((point) => point.x >= startTime)
+        : [...state.totalValueSeries];
+      const headerFallbackSource = headerSource.length
+        ? headerSource
+        : state.totalValueSeries.length
+        ? [state.totalValueSeries[state.totalValueSeries.length - 1]]
+        : [];
+      state.headerData = headerFallbackSource.map((point) => ({
+        x: point.x,
+        value: Number(point?.y) || 0,
+      }));
+
+      const source = startTime > 0
+        ? state.performanceSeries.filter((d) => d.x >= startTime)
+        : [...state.performanceSeries];
+      const fallbackSource = source.length
+        ? source
+        : state.performanceSeries.length
+        ? [state.performanceSeries[state.performanceSeries.length - 1]]
+        : [];
+      const baseFactor = Number(fallbackSource[0]?.factor) > 0 ? Number(fallbackSource[0].factor) : 1;
+      const valueByDate = new Map(state.allData.map((point) => [point.x, Number(point.y) || 0]));
+      const orderedDates = fallbackSource.map((point) => point.x).filter(Number.isFinite);
+      const flowByDate = state.performanceFlowMap || new Map();
+      const firstTs = orderedDates[0];
+      const startValue = Number(valueByDate.get(firstTs)) || 0;
+      let cumulativeFlows = 0;
+      state.currentData = fallbackSource.map((point) => ({
+        x: point.x,
+        y: (((Number(point.factor) || 1) / baseFactor) - 1) * 100,
+        value: Number(valueByDate.get(point.x)) || 0,
+        gain: (() => {
+          const ts = point.x;
+          if (!Number.isFinite(ts)) return 0;
+          if (ts !== firstTs) cumulativeFlows += Number(flowByDate.get(ts)) || 0;
+          const currentValue = Number(valueByDate.get(ts)) || 0;
+          return currentValue - startValue - cumulativeFlows;
+        })(),
+      }));
+      if (state.currentData.length) {
+        updateChart();
+      } else {
+        updateHeaderFromRange();
+      }
+    }
+
+    function updateChart() {
+      if (!state.chart || !state.currentData.length) return;
+      const ds = state.chart.data.datasets[0];
+      ds.data = state.currentData; 
+      Object.assign(ds, getLinePointStyle(state.currentData));
+      const start = state.currentData[0].y;
+      const end = state.currentData[state.currentData.length - 1].y;
+      const color = end >= start ? '#34c759' : '#ff3b30';
+      ds.borderColor = color;
+      ds.pointBackgroundColor = color;
+      state.chart.options.scales.x = buildTimeAxisScale();
+      state.chart.update();
+      const { min: low, max: high } = getPointMinMax(state.currentData);
+      els.start.textContent = formatPercentValue(start);
+      els.high.textContent = formatPercentValue(high);
+      els.low.textContent = formatPercentValue(low);
+      if (els.bp) els.bp.textContent = currencyFmt.format(state.buyingPower || 0);
+      updateHeaderFromRange();
+      postEmbedHeight();
+    }
+
+    // --- CLASS DRILLDOWN CHART ---
+    function renderClassOptions() {
+      const wrap = els.classOptions;
+      if (!wrap) return;
+      const classes = Array.from(state.classInvestmentSeries.keys()).filter((className) => !matchesLiquidName(className));
+      if (!classes.length) {
+        wrap.innerHTML = "";
+        return;
+      }
+      const optionValues = [ALL_CLASSES_KEY, ...classes];
+      if (!state.classSelection || !optionValues.includes(state.classSelection)) {
+        state.classSelection = ALL_CLASSES_KEY;
+      }
+      wrap.innerHTML = optionValues
+        .map((value) => {
+          const label = value === ALL_CLASSES_KEY ? "ALL" : value;
+          const selected = value === state.classSelection ? "selected" : "";
+          return `<option value="${escapeHtml(value)}" ${selected}>${escapeHtml(label)}</option>`;
+        })
+        .join("");
+      wrap.value = state.classSelection;
+      if (els.classModes) els.classModes.value = state.classValueMode;
+      if (els.classRanges) els.classRanges.value = state.classRange;
+    }
+
+    function setClassRange(range) {
+      state.classRange = range || "all";
+      state.classHoverTs = null;
+      if (els.classRanges) els.classRanges.value = state.classRange;
+      updateClassSeries();
+    }
+
+    function setClassMode(mode) {
+      state.classValueMode = mode === "pct" ? "pct" : "value";
+      state.classHoverTs = null;
+      if (els.classModes) els.classModes.value = state.classValueMode;
+      updateClassSeries();
+    }
+
+    function updateClassSeries() {
+      const startTime = getRangeStart(state.classRange);
+      const selected = state.classSelection;
+      const visibleSeriesEntries = Array.from(state.classInvestmentSeries.entries()).filter(
+        ([className]) => !matchesLiquidName(className)
+      );
+      const allSeries = selected === ALL_CLASSES_KEY
+        ? visibleSeriesEntries.flatMap(([, series]) => series || [])
+        : selected
+          ? state.classInvestmentSeries.get(selected) || []
+          : [];
+      state.classCurrentSeries = allSeries.map((ds) => {
+        if (state.classValueMode === "pct") {
+          const perfSource = Array.isArray(ds.priceData) ? ds.priceData : ds.data;
+          const baseData = startTime > 0 ? perfSource.filter((d) => d.x >= startTime) : [...perfSource];
+          const basePoint =
+            baseData.find((pt) => typeof pt?.y === "number" && Number.isFinite(pt.y) && pt.y > 0) ||
+            baseData.find((pt) => typeof pt?.y === "number" && Number.isFinite(pt.y) && pt.y !== 0) ||
+            baseData.find((pt) => typeof pt?.y === "number" && Number.isFinite(pt.y));
+          const base = basePoint ? basePoint.y : null;
+          const pctData = baseData.map((pt) => ({
+            x: pt.x,
+            y:
+              typeof pt?.y === "number" && Number.isFinite(pt.y) && Number.isFinite(base) && base !== 0
+                ? ((pt.y - base) / base) * 100
+                : null,
+          }));
+          return { ...ds, yAxisID: CLASS_CHART_Y_AXIS_ID, data: pctData, ...getLinePointStyle(pctData) };
+        }
+        const baseData = startTime > 0 ? ds.data.filter((d) => d.x >= startTime) : [...ds.data];
+        return { ...ds, yAxisID: CLASS_CHART_Y_AXIS_ID, data: baseData, ...getLinePointStyle(baseData) };
+      }).filter((dataset) => dataset.data.some((point) => Number.isFinite(point?.y)));
+    }
+
+    function renderClassDrillChart() {
+      const canvas = els.classCanvas;
+      const empty = els.classEmpty;
+      if (!canvas || !state.classSelection) return;
+      const datasets = state.classCurrentSeries || [];
+      if (empty) empty.hidden = Boolean(datasets.length);
+      if (!datasets.length) {
+        if (state.classDrillChart) {
+          state.classDrillChart.destroy();
+          state.classDrillChart = null;
+        }
+        if (els.classRankings) {
+          els.classRankings.hidden = true;
+          els.classRankings.innerHTML = "";
+        }
+        return;
+      }
+      const ctx = canvas.getContext("2d");
+      if (!state.classDrillChart) {
+        state.classDrillChart = new Chart(ctx, {
+          type: "line",
+          data: { datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            parsing: false,
+            normalized: true,
+            interaction: { mode: "index", axis: "x", intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: { enabled: false },
+            },
+            onHover: (event, activeElements, chart) => {
+              syncClassHoverFromActiveElements(activeElements, chart);
+            },
+            scales: getClassChartScales(datasets),
+          },
+        });
+      } else {
+        state.classDrillChart.data.datasets = datasets;
+        state.classDrillChart.options.scales = getClassChartScales(datasets);
+        state.classDrillChart.update();
+      }
+      if (!els.classCanvas.dataset.drillHoverBound) {
+        const syncFromEvent = (event) => {
+          if (!state.classDrillChart) return;
+          const activeElements = state.classDrillChart.getElementsAtEventForMode(
+            event,
+            "index",
+            { axis: "x", intersect: false },
+            false
+          );
+          syncClassHoverFromActiveElements(activeElements, state.classDrillChart);
+        };
+        els.classCanvas.addEventListener("mouseleave", () => syncClassHoverState(null, { force: true }));
+        els.classCanvas.addEventListener("touchstart", syncFromEvent, { passive: true });
+        els.classCanvas.addEventListener("touchmove", syncFromEvent, { passive: true });
+        els.classCanvas.addEventListener("touchend", () => syncClassHoverState(null, { force: true }), { passive: true });
+        els.classCanvas.addEventListener("touchcancel", () => syncClassHoverState(null, { force: true }), { passive: true });
+        els.classCanvas.dataset.drillHoverBound = "true";
+      }
+      renderClassSummary(state.classHoverTs);
+      renderClassRankings(state.classHoverTs);
+    }
+
+    const syncResponsiveCharts = () => {
+      if (state.chart) {
+        state.chart.options.scales.x = buildTimeAxisScale();
+        state.chart.update("none");
+      }
+      if (state.classDrillChart) {
+        state.classDrillChart.options.scales = getClassChartScales(state.classCurrentSeries || []);
+        state.classDrillChart.update("none");
+        renderClassRankings(state.classHoverTs);
+      }
+      if (state.holdingsPnlChart) {
+        renderHoldingsPnlChart();
+      }
+      if (state.stockRankingChart) {
+        renderStockRankingChart();
+      }
+      postEmbedHeight();
+    };
+
+    function renderClassSummary(hoverTs = state.classHoverTs) {
+      const container = els.classSummary;
+      if (!container) return;
+      container.hidden = true;
+      container.innerHTML = "";
+    }
+
+    function renderClassRankings(hoverTs = state.classHoverTs) {
+      const container = els.classRankings;
+      const chartArea = state.classDrillChart?.chartArea;
+      if (!container || !chartArea) {
+        if (container) {
+          container.hidden = true;
+          container.innerHTML = "";
+        }
+        return;
+      }
+
+      const { items } = getClassRankingItems(hoverTs);
+      if (!items.length) {
+        container.hidden = true;
+        container.innerHTML = "";
+        return;
+      }
+
+      const offsetX = isPhoneViewport() ? 4 : 8;
+      const offsetY = isPhoneViewport() ? 4 : 6;
+      const availableHeight = Math.max(0, chartArea.bottom - chartArea.top - (offsetY * 2));
+      const fallbackBadgeHeight = isPhoneViewport() ? 15 : 17;
+      const existingBadges = new Map(
+        Array.from(container.querySelectorAll(".class-ranking-badge")).map((badge) => [badge.dataset.rankKey || "", badge])
+      );
+      container.style.left = `${chartArea.left + offsetX}px`;
+      container.style.top = `${chartArea.top + offsetY}px`;
+      container.style.height = `${availableHeight}px`;
+      const badgeEntries = [];
+      items.forEach((item) => {
+        const rankKey = `${item.name}__${item.ticker}`;
+        let badge = existingBadges.get(rankKey);
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "class-ranking-badge";
+          badge.dataset.rankKey = rankKey;
+          badge.style.opacity = "0";
+          container.appendChild(badge);
+          requestAnimationFrame(() => {
+            badge.style.opacity = "1";
+          });
+        } else {
+          existingBadges.delete(rankKey);
+        }
+        badge.innerHTML = `<span class="class-ranking-ticker">${escapeHtml(item.ticker)}</span><span class="class-ranking-value">${escapeHtml(formatPercentValue(item.pctValue || 0))}</span>`;
+        badge.style.background = item.color || "#0071e3";
+        badge.style.borderColor = withAlpha(item.color || "#0071e3", 0.9);
+        badge.style.opacity = "1";
+        badgeEntries.push(badge);
+      });
+      const badgeHeight = Math.max(
+        fallbackBadgeHeight,
+        ...badgeEntries.map((badge) => Math.ceil(badge.getBoundingClientRect().height || badge.offsetHeight || 0))
+      );
+      const maxTravel = Math.max(availableHeight - badgeHeight, 0);
+      badgeEntries.forEach((badge, index) => {
+        const y = badgeEntries.length <= 1 ? maxTravel / 2 : (maxTravel * index) / (badgeEntries.length - 1);
+        badge.style.transform = `translate3d(0, ${Math.round(y)}px, 0)`;
+      });
+      existingBadges.forEach((badge) => {
+        badge.style.opacity = "0";
+        window.setTimeout(() => {
+          if (badge.parentElement === container && badge.style.opacity === "0") badge.remove();
+        }, 190);
+      });
+      container.hidden = false;
+    }
+
+    function syncClassHoverState(ts = null, { force = false } = {}) {
+      const normalized = Number.isFinite(ts) && ts > 0 ? ts : null;
+      if (!force && normalized === state.classHoverTs) return;
+      state.classHoverTs = normalized;
+      renderClassSummary(normalized);
+      renderClassRankings(normalized);
+    }
+
+    function syncClassHoverFromActiveElements(activeElements = [], chart = state.classDrillChart) {
+      if (!Array.isArray(activeElements) || !activeElements.length) {
+        syncClassHoverState(null);
+        return;
+      }
+      const firstActive = activeElements[0];
+      const dataset = chart?.data?.datasets?.[firstActive.datasetIndex];
+      const point = dataset?.data?.[firstActive.index];
+      const ts = Number(point?.x);
+      syncClassHoverState(ts);
+    }
+
+    const getLiquidClassIds = (classes = []) => {
+      const ids = new Set();
+      classes.forEach((cls) => {
+        if (!cls) return;
+        if (cls.id === DEFAULT_LIQUID_CLASS_ID) ids.add(cls.id);
+        if (matchesLiquidName(cls.name)) ids.add(cls.id);
+      });
+      ids.add(DEFAULT_LIQUID_CLASS_ID);
+      return Array.from(ids);
+    };
+
+    const getRangeStart = (range) => {
+      const now = Date.now();
+      if (range === '30d') return now - (30 * DAY_MS);
+      if (range === '90d') return now - (90 * DAY_MS);
+      if (range === '180d') return now - (180 * DAY_MS);
+      if (range === '365d') return now - (365 * DAY_MS);
+      if (range === 'ytd') return new Date(new Date().getFullYear(), 0, 1).getTime();
+      return 0;
+    };
+
+    const formatClassValue = (val) => {
+      if (state.classValueMode === "pct") return `${percentFmt.format(val)}%`;
+      return currencyFmt.format(val);
+    };
+
+    const formatPercentValue = (val = 0, { withSign = false } = {}) => {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return withSign ? "+0.00%" : "0.00%";
+      const formatted = `${percentFmt.format(Math.abs(num))}%`;
+      if (num < 0) return `-${formatted}`;
+      if (withSign && num > 0) return `+${formatted}`;
+      return formatted;
+    };
+
+    const computePerformanceSeries = () => {
+      if (!state.allData || !state.allData.length) {
+        state.performanceSeries = [];
+        return;
+      }
+
+      const valueByDate = new Map(state.allData.map((point) => [point.x, Number(point.y) || 0]));
+      const dateSet = new Set([
+        ...valueByDate.keys(),
+        ...(state.performanceFlowMap ? state.performanceFlowMap.keys() : []),
+      ]);
+      const dates = state.timelineDates?.length
+        ? state.timelineDates.filter((ts) => dateSet.has(ts))
+        : Array.from(dateSet).sort((a, b) => a - b);
+
+      let prevValue = null;
+      let cumulativeFactor = 1;
+
+      state.performanceSeries = dates.map((ts) => {
+        const currentValue = Number(valueByDate.get(ts)) || 0;
+        const flow = Number(state.performanceFlowMap?.get(ts)) || 0;
+
+        if (Number.isFinite(prevValue) && prevValue > 0) {
+          const dailyReturn = (currentValue - flow - prevValue) / prevValue;
+          if (Number.isFinite(dailyReturn)) {
+            cumulativeFactor *= 1 + dailyReturn;
+          }
+        }
+
+        const factor = Number.isFinite(cumulativeFactor) ? Math.max(0, cumulativeFactor) : 1;
+        prevValue = currentValue;
+        return { x: ts, y: (factor - 1) * 100, factor };
+      });
+    };
+
+    const computeBuyingPower = (investments = [], assetClasses = []) => {
+      const liquidIds = new Set(getLiquidClassIds(assetClasses));
+      if (!liquidIds.size) return 0;
+      return investments
+        .filter((inv) => inv && liquidIds.has(inv.assetClassId))
+        .reduce((sum, inv) => {
+          const price = Number(inv?.price);
+          const shares = Number(inv?.shares);
+          if (!Number.isFinite(price)) return sum;
+          if (!Number.isFinite(shares) || shares <= 0) return sum + Math.max(0, price);
+          return sum + Math.max(0, price * shares);
+        }, 0);
+    };
+
+    const toTimestamp = (value) => {
+      const ts = new Date(value).getTime();
+      return Number.isFinite(ts) ? ts : null;
+    };
+
+    const toDayTimestamp = (value) => {
+      const ts = toTimestamp(value);
+      return Number.isFinite(ts) ? Math.floor(ts / DAY_MS) * DAY_MS : null;
+    };
+
+    const toIsoDay = (dayTs) => new Date(dayTs).toISOString().slice(0, 10);
+
+    const normalizeTxType = (type = "") => {
+      const t = String(type || "").toLowerCase();
+      if (t === "sell") return "sell";
+      if (t === "buy") return "buy";
+      return "base";
+    };
+
+    const normalizeHistoryPoints = (history = []) => {
+      const byDay = new Map();
+      (Array.isArray(history) ? history : []).forEach((pt) => {
+        const dayTs = toDayTimestamp(pt?.date || pt?.datetime || pt?.time);
+        const close = Number(pt?.close ?? pt?.price);
+        if (!Number.isFinite(dayTs) || !Number.isFinite(close)) return;
+        byDay.set(dayTs, close);
+      });
+      return Array.from(byDay.entries()).sort((a, b) => a[0] - b[0]);
+    };
+
+    const ensureTransactionsForInv = (inv, fallbackStartTs = null) => {
+      const raw = Array.isArray(inv?.transactions) ? inv.transactions : [];
+      const cleaned = raw
+        .map((t, idx) => {
+          const dayTs = toDayTimestamp(t?.date || inv?.purchaseDate || inv?.date || fallbackStartTs);
+          const shares = Number(t?.shares);
+          const price = Number(t?.price);
+          if (!Number.isFinite(dayTs) || !Number.isFinite(shares) || !Number.isFinite(price)) return null;
+          if (shares <= 0 || price < 0) return null;
+          return {
+            id: t?.id || `${inv?.id || "inv"}-tx-${idx}`,
+            type: normalizeTxType(t?.type),
+            date: toIsoDay(dayTs),
+            price,
+            shares,
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (cleaned.length) {
+        inv.transactions = cleaned;
+        return inv.transactions;
+      }
+
+      const shares = Number(inv?.shares);
+      if (!Number.isFinite(shares) || shares <= 0) {
+        inv.transactions = [];
+        return inv.transactions;
+      }
+
+      const fallbackDayTs = Number.isFinite(fallbackStartTs) ? fallbackStartTs : toDayTimestamp(Date.now());
+      const baseTs = toDayTimestamp(inv?.purchaseDate || inv?.date);
+      const baseDateIso = Number.isFinite(baseTs)
+        ? toIsoDay(baseTs)
+        : Number.isFinite(fallbackDayTs)
+        ? toIsoDay(fallbackDayTs)
+        : null;
+      if (!baseDateIso) {
+        inv.transactions = [];
+        return inv.transactions;
+      }
+
+      const price = Number(inv?.price) || 0;
+      const baseTxn = { id: `${inv?.id || "inv"}-base`, type: "base", date: baseDateIso, price, shares };
+      inv.transactions = [baseTxn];
+      return inv.transactions;
+    };
+
+    const buildSharePoints = (inv, fallbackStartTs = null) => {
+      const tx = ensureTransactionsForInv(inv, fallbackStartTs);
+      const entries = [];
+
+      tx.forEach((t) => {
+        const shares = Number(t?.shares);
+        if (!Number.isFinite(shares)) return;
+        const dayTs = toDayTimestamp(t?.date || inv?.purchaseDate || inv?.date || fallbackStartTs);
+        if (!Number.isFinite(dayTs)) return;
+        const delta = t?.type === "sell" ? -shares : shares;
+        entries.push([dayTs, delta]);
+      });
+
+      if (!entries.length) {
+        const fallbackShares = Number(inv?.shares);
+        if (Number.isFinite(fallbackShares) && fallbackShares !== 0) {
+          const invDayTs = toDayTimestamp(inv?.purchaseDate || inv?.date);
+          const fallbackTs = Number.isFinite(invDayTs)
+            ? invDayTs
+            : Number.isFinite(fallbackStartTs)
+            ? fallbackStartTs
+            : toDayTimestamp(Date.now());
+          if (Number.isFinite(fallbackTs)) entries.push([fallbackTs, fallbackShares]);
+        }
+      }
+
+      if (!entries.length) return [];
+
+      const aggregated = new Map();
+      entries.forEach(([ts, delta]) => aggregated.set(ts, (aggregated.get(ts) || 0) + delta));
+
+      let running = 0;
+      return Array.from(aggregated.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([ts, delta]) => {
+          running = Math.max(0, running + delta);
+          return [ts, running];
+        });
+    };
+
+    async function fetchData({ useCacheOnly = false, refreshInBackground = true, showLoader = true } = {}) {
+      if (showLoader) els.loader.classList.remove("hidden");
+      state.stockAnalytics = [];
+      state.quantAnalysis = null;
+      state.stockLots = [];
+      state.totalValueSeries = [];
+      state.headerData = [];
+      state.currentData = [];
+      const profile = getStoredProfile() || {};
+      const cachedPortfolio = readPortfolioCache();
+      const holdingsByClass = new Map();
+      const holdingsLatest = new Map(); // key: investmentId, value: { name, value, className, ts, shares }
+      const classInvestmentSeries = new Map(); // className -> Map(investmentId -> { label, val: Map(ts -> val), price: Map(ts -> price) })
+      const sharePointsByInv = new Map();
+      const toSeriesValue = (seriesMap, ts) => (seriesMap.has(ts) ? seriesMap.get(ts) : null);
+      state.performanceFlowMap = new Map();
+
+      let rawData = hasPortfolioData(cachedPortfolio) ? cachedPortfolio : null;
+      let rawDataSource = rawData ? "cache" : "";
+      if (!rawData && !useCacheOnly && profile.email && !isDemoProfile(profile)) {
+        try {
+          const snap = await promiseWithTimeout(getDoc(getUserDocRef(profile.email)), FIRESTORE_TIMEOUT_MS);
+          const firestoreData = snap.exists() ? snap.data() || {} : {};
+          if (hasPortfolioData(firestoreData)) {
+            rawData = firestoreData;
+            rawDataSource = "firestore";
+            writePortfolioCache(firestoreData);
+          } else if (!rawData) {
+            rawData = firestoreData;
+            rawDataSource = "firestore";
+          }
+        } catch (error) {
+          console.error("Failed to read portfolio data from Firestore", error);
+        }
+      }
+
+      state.quantAnalysis = await loadQuantAnalysis({ profile, rawData });
+
+      if (!rawData) {
+          const now = Date.now();
+          let val = 10000;
+          const sample = [];
+          for (let i = 89; i >= 0; i--) {
+            const ts = now - (i * DAY_MS);
+            val *= (1 + (Math.random() * 0.04 - 0.015));
+            if (isWeekend(ts)) continue;
+            sample.push({ x: ts, y: val });
+          }
+          state.allData = sample.map(({ x, y }) => ({ x, y: y * 0.7 }));
+          state.timelineDates = sample.map((d) => d.x);
+          state.buyingPower = 0;
+          const lastVal = sample[sample.length - 1]?.y || val;
+          const stocksVal = lastVal * 0.7;
+          const cashVal = lastVal - stocksVal;
+          const samplePerformanceStart = (sample[0]?.y || val) * 0.7;
+          const aaplShares = Number(((stocksVal * 0.6) / 180).toFixed(2));
+          const tslaShares = Number(((stocksVal * 0.4) / 250).toFixed(2));
+          holdingsByClass.set("Stocks", [
+            { name: "AAPL", value: stocksVal * 0.6, shares: aaplShares },
+            { name: "TSLA", value: stocksVal * 0.4, shares: tslaShares }
+          ]);
+          holdingsByClass.set(LIQUID_CLASS_NAME, [{ name: "Cash", value: cashVal }]);
+
+          const setSampleVal = (className, invKey, invLabel, ts, value) => {
+            if (!classInvestmentSeries.has(className)) classInvestmentSeries.set(className, new Map());
+            const invMap = classInvestmentSeries.get(className);
+            if (!invMap.has(invKey)) invMap.set(invKey, { label: invLabel, val: new Map(), price: new Map() });
+            const series = invMap.get(invKey);
+            series.label = invLabel || invKey;
+            series.val.set(ts, (series.val.get(ts) || 0) + value);
+          };
+          sample.forEach(({ x, y }) => {
+            const stocksPortion = y * 0.7;
+            const cashPortion = y - stocksPortion;
+            setSampleVal("Stocks", "sample-aapl", "AAPL", x, stocksPortion * 0.6);
+            setSampleVal("Stocks", "sample-tsla", "TSLA", x, stocksPortion * 0.4);
+            setSampleVal(LIQUID_CLASS_NAME, "sample-cash", "Cash", x, cashPortion);
+          });
+          sample.forEach(({ x, y }) => {
+            const stocksPortion = y * 0.7;
+            const cashPortion = y - stocksPortion;
+            classInvestmentSeries.get("Stocks")?.get("sample-aapl")?.price.set(x, aaplShares ? (stocksPortion * 0.6) / aaplShares : null);
+            classInvestmentSeries.get("Stocks")?.get("sample-tsla")?.price.set(x, tslaShares ? (stocksPortion * 0.4) / tslaShares : null);
+            classInvestmentSeries.get(LIQUID_CLASS_NAME)?.get("sample-cash")?.price.set(x, cashPortion);
+          });
+          const sampleClassSeries = new Map();
+          classInvestmentSeries.forEach((invMap, className) => {
+            const datasets = [];
+            let idx = 0;
+            invMap.forEach((series, invKey) => {
+              const colorBase = COLOR_PALETTE[idx % COLOR_PALETTE.length];
+              const data = state.timelineDates.map((ts) => ({ x: ts, y: toSeriesValue(series.val, ts) }));
+              const priceData = state.timelineDates.map((ts) => ({ x: ts, y: toSeriesValue(series.price, ts) }));
+              datasets.push({
+                label: series.label || invKey,
+                data,
+                priceData,
+                borderColor: colorBase,
+                backgroundColor: "transparent",
+                fill: false,
+                tension: LINE_TENSION,
+                borderWidth: LINE_WIDTH,
+                borderCapStyle: "round",
+                borderJoinStyle: "round",
+                ...getLinePointStyle(data),
+              });
+              idx++;
+            });
+            sampleClassSeries.set(className, datasets);
+          });
+          state.classInvestmentSeries = sampleClassSeries;
+          if (!state.classSelection && sampleClassSeries.size) {
+            state.classSelection = ALL_CLASSES_KEY;
+          }
+          if (state.timelineDates.length) {
+            state.performanceFlowMap.set(state.timelineDates[0], samplePerformanceStart);
+          }
+          computeTotalValueSeries(sampleClassSeries);
+          computePerformanceSeries();
+      } else {
+            let investments = Array.isArray(rawData.investments) ? rawData.investments.map((inv) => ({ ...inv })) : [];
+            let priceHistory = Array.isArray(rawData.priceHistory) ? rawData.priceHistory : [];
+            const assetClasses = Array.isArray(rawData.assetClasses) ? rawData.assetClasses : [];
+
+            const assetClassNameById = new Map(
+              assetClasses.filter((ac) => ac && ac.id).map((ac) => [ac.id, ac.name || ""])
+            );
+            const liquidIds = getLiquidClassIds(assetClasses);
+            const liquidIdSet = new Set(liquidIds);
+            const liquidClassName =
+              assetClasses.find((ac) => ac && liquidIdSet.has(ac.id) && ac.name)?.name || LIQUID_CLASS_NAME;
+            const liquidInvestmentIds = new Set();
+            const classByInv = new Map(
+              investments.map((inv) => {
+                const nameFromId = inv.assetClassId ? assetClassNameById.get(inv.assetClassId) : null;
+                let cName = nameFromId || inv.assetClassName || "Other";
+                const isLiquid =
+                  liquidIdSet.has(inv.assetClassId) ||
+                  matchesLiquidName(inv.assetClassName || "") ||
+                  matchesLiquidName(inv.name || "") ||
+                  matchesLiquidName(cName);
+                if (isLiquid) cName = liquidClassName;
+                if (isLiquid) liquidInvestmentIds.add(inv.id);
+                return [inv.id, cName];
+              })
+            );
+
+            const priceHistoryByInv = new Map(
+              priceHistory
+                .filter((ph) => ph && ph.investmentId)
+                .map((ph) => [ph.investmentId, ph])
+            );
+            const dateMap = new Map();
+            const classDateMap = new Map();
+            let performanceStartTs = null;
+
+            const addToPerformanceMap = (ts, val) => {
+              if (!Number.isFinite(ts) || !Number.isFinite(val)) return;
+              if (isWeekend(ts)) return;
+              dateMap.set(ts, (dateMap.get(ts) || 0) + val);
+            };
+
+            const addToClassMap = (ts, className, val) => {
+              if (!Number.isFinite(ts) || !Number.isFinite(val)) return;
+              if (isWeekend(ts)) return;
+              if (!classDateMap.has(className)) classDateMap.set(className, new Map());
+              const m = classDateMap.get(className);
+              m.set(ts, (m.get(ts) || 0) + val);
+            };
+
+            const endTs = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+
+            investments.forEach((inv) => {
+              if (!inv || !inv.id) return;
+              const className = classByInv.get(inv.id) || "Other";
+              const isLiquidInvestment = liquidInvestmentIds.has(inv.id);
+              const invName = inv.ticker || inv.symbol || inv.name || "Investment";
+              const invKey = inv.id;
+
+              const purchaseTsRaw = toDayTimestamp(inv.purchaseDate || inv.date);
+              const tx = ensureTransactionsForInv(inv, Number.isFinite(purchaseTsRaw) ? purchaseTsRaw : null);
+              const record = priceHistoryByInv.get(inv.id);
+              const pricePoints = new Map(normalizeHistoryPoints(record?.history));
+	              const latestPrice = Number(inv.price);
+
+              // Seed missing early history from transaction prices to avoid backfilling with current price.
+	              if (!isLiquidInvestment) {
+	                tx.forEach((t) => {
+	                  const ts = toDayTimestamp(t?.date || inv?.purchaseDate || inv?.date);
+	                  const p = Number(t?.price);
+	                  if (!Number.isFinite(ts) || !Number.isFinite(p)) return;
+	                  if (!pricePoints.has(ts)) pricePoints.set(ts, p);
+	                });
+	              }
+
+	              let earliestTxTs = null;
+	              if (!isLiquidInvestment) {
+	                tx.forEach((t) => {
+	                  const ts = toDayTimestamp(t?.date || inv?.purchaseDate || inv?.date);
+	                  if (!Number.isFinite(ts)) return;
+	                  if (!Number.isFinite(earliestTxTs) || ts < earliestTxTs) earliestTxTs = ts;
+	                });
+	              }
+
+              const earliestHistoryTs = pricePoints.size ? Math.min(...pricePoints.keys()) : null;
+	              let startTs = isLiquidInvestment
+	                ? Number.isFinite(earliestHistoryTs)
+	                  ? earliestHistoryTs
+	                  : endTs
+	                : Number.isFinite(purchaseTsRaw)
+	                ? purchaseTsRaw
+	                : Number.isFinite(earliestTxTs)
+	                ? earliestTxTs
+	                : Number.isFinite(earliestHistoryTs)
+	                ? earliestHistoryTs
+	                : endTs;
+
+	              if (!pricePoints.size && Number.isFinite(latestPrice)) {
+	                const fallbackTs = isLiquidInvestment ? endTs : startTs;
+	                pricePoints.set(fallbackTs, latestPrice);
+	                if (isLiquidInvestment) startTs = fallbackTs;
+	              }
+              if (!pricePoints.size) return;
+
+	              const sortedPriceTs = Array.from(pricePoints.keys()).sort((a, b) => a - b);
+	              const firstPriceTs = sortedPriceTs[0];
+              if (startTs < firstPriceTs) startTs = firstPriceTs;
+
+              let currentPrice = null;
+              for (let i = 0; i < sortedPriceTs.length; i++) {
+                const pts = sortedPriceTs[i];
+                if (pts > startTs) break;
+                currentPrice = pricePoints.get(pts);
+              }
+              if (!Number.isFinite(currentPrice)) {
+                currentPrice = pricePoints.get(firstPriceTs);
+                startTs = firstPriceTs;
+              }
+	              if (!Number.isFinite(currentPrice)) return;
+
+	              if (!classInvestmentSeries.has(className)) classInvestmentSeries.set(className, new Map());
+	              const invSeriesMap = classInvestmentSeries.get(className);
+	              if (!invSeriesMap.has(invKey)) invSeriesMap.set(invKey, { label: invName, val: new Map(), price: new Map() });
+	              const series = invSeriesMap.get(invKey);
+	              series.label = invName;
+
+	              if (isLiquidInvestment) {
+	                inv.shares = 0;
+	                forEachBusinessDay(startTs, endTs, (ts) => {
+	                  if (pricePoints.has(ts)) currentPrice = pricePoints.get(ts);
+	                  if (!Number.isFinite(currentPrice)) return;
+	                  const val = Math.max(0, currentPrice);
+	                  addToClassMap(ts, className, val);
+	                  series.val.set(ts, val);
+	                  series.price.set(ts, currentPrice);
+	                  const prev = holdingsLatest.get(invKey);
+	                  if (!prev || ts >= prev.ts) holdingsLatest.set(invKey, { name: invName, value: val, className, ts, shares: null, unitLabel: null });
+	                });
+	                return;
+	              }
+
+	              const sharePoints = buildSharePoints(inv, startTs);
+	              sharePointsByInv.set(inv.id, sharePoints);
+              const sortedShares = sharePoints.slice().sort((a, b) => a[0] - b[0]);
+              const derivedShares = sortedShares.length
+                ? Number(sortedShares[sortedShares.length - 1][1]) || 0
+                : Math.max(0, Number(inv.shares) || 0);
+              inv.shares = Math.max(0, derivedShares);
+              if (inv.shares <= 0 && !sortedShares.length) return;
+              if (!isLiquidInvestment && (!Number.isFinite(performanceStartTs) || startTs < performanceStartTs)) {
+                performanceStartTs = startTs;
+              }
+
+	              tx.forEach((t) => {
+	                const ts = toDayTimestamp(t?.date || inv?.purchaseDate || inv?.date);
+	                const sharesDelta = Number(t?.shares);
+	                const p = Number(t?.price);
+	                if (!Number.isFinite(ts) || !Number.isFinite(sharesDelta) || !Number.isFinite(p)) return;
+	                const delta = (t?.type === "sell" ? -1 : 1) * getPositionValue({ investment: inv, price: p, quantity: sharesDelta });
+	                if (!isLiquidInvestment) {
+	                  state.performanceFlowMap.set(ts, (state.performanceFlowMap.get(ts) || 0) + delta);
+	                }
+	              });
+
+	              let shareIdx = 0;
+	              let currentShares = sortedShares.length ? 0 : inv.shares;
+
+              while (shareIdx < sortedShares.length && sortedShares[shareIdx][0] <= startTs) {
+                currentShares = sortedShares[shareIdx][1];
+                shareIdx++;
+              }
+
+	              forEachBusinessDay(startTs, endTs, (ts) => {
+	                if (pricePoints.has(ts)) currentPrice = pricePoints.get(ts);
+	                while (shareIdx < sortedShares.length && sortedShares[shareIdx][0] <= ts) {
+	                  currentShares = sortedShares[shareIdx][1];
+                  shareIdx++;
+                }
+                if (Number.isFinite(currentPrice) && currentShares > 0) {
+                  const val = getPositionValue({ investment: inv, price: currentPrice, quantity: currentShares });
+                  addToClassMap(ts, className, val);
+                  if (!isLiquidInvestment) addToPerformanceMap(ts, val);
+                  series.val.set(ts, (series.val.get(ts) || 0) + val);
+                  series.price.set(ts, currentPrice);
+                  const prev = holdingsLatest.get(invKey);
+                  if (!prev || ts >= prev.ts) holdingsLatest.set(invKey, { name: invName, value: val, className, ts, shares: currentShares, unitLabel: getUnitLabel(inv) });
+                }
+              });
+            });
+
+            // --- Ensure latest point reflects current portfolio values (including manual edits) ---
+            const currentByClass = new Map();
+            let currentPerformanceTotal = 0;
+            const nowTs = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+	            investments.forEach((inv) => {
+	              if (!inv || !inv.id) return;
+	              const price = Number(inv.price) || 0;
+	              const isLiquidInvestment = liquidInvestmentIds.has(inv.id);
+	              const points = isLiquidInvestment ? [] : (sharePointsByInv.get(inv.id) || buildSharePoints(inv));
+	              const shares = isLiquidInvestment
+	                ? null
+	                : points.length
+	                ? Number(points[points.length - 1][1]) || 0
+	                : Number(inv.shares) || 0;
+	              inv.shares = isLiquidInvestment ? 0 : Math.max(0, shares);
+	              const val = isLiquidInvestment ? getLiquidHoldingValue(price, inv.shares) : getPositionValue({ investment: inv, price, quantity: shares });
+	              if (val <= 0) return;
+	              const cName = classByInv.get(inv.id) || "Other";
+	              const invName = inv.ticker || inv.symbol || inv.name || "Investment";
+	              const invKey = inv.id;
+	              currentByClass.set(cName, (currentByClass.get(cName) || 0) + val);
+	              if (!holdingsByClass.has(cName)) holdingsByClass.set(cName, []);
+	              holdingsByClass.get(cName).push({ name: invName, value: val, shares: isLiquidInvestment ? null : shares, unitLabel: isLiquidInvestment ? null : getUnitLabel(inv) });
+              if (!isWeekend(nowTs)) {
+                if (!classInvestmentSeries.has(cName)) classInvestmentSeries.set(cName, new Map());
+                const invSeriesMap = classInvestmentSeries.get(cName);
+                if (!invSeriesMap.has(invKey)) invSeriesMap.set(invKey, { label: invName, val: new Map(), price: new Map() });
+                const series = invSeriesMap.get(invKey);
+                series.label = invName;
+                series.val.set(nowTs, val);
+                if (Number.isFinite(price)) series.price.set(nowTs, price);
+              }
+              if (!isLiquidInvestment) currentPerformanceTotal += val;
+            });
+            if (!isWeekend(nowTs)) {
+              if (Number.isFinite(performanceStartTs)) {
+                forEachBusinessDay(performanceStartTs, nowTs, (ts) => {
+                  if (!dateMap.has(ts)) dateMap.set(ts, 0);
+                });
+                dateMap.set(nowTs, currentPerformanceTotal);
+              }
+              currentByClass.forEach((val, clsName) => {
+                if (!classDateMap.has(clsName)) classDateMap.set(clsName, new Map());
+                classDateMap.get(clsName).set(nowTs, val);
+              });
+            }
+
+            state.stockAnalytics = computeStockAnalyticsRows({
+              investments,
+              assetClasses,
+              cashTotal: currentByClass.get(liquidClassName) || 0,
+              asOfTs: nowTs,
+            });
+            state.stockLots = computeStockLotRows({
+              investments,
+              assetClasses,
+              asOfTs: nowTs,
+            });
+
+            state.allData = Array.from(dateMap, ([x, y]) => ({ x, y })).sort((a, b) => a.x - b.x);
+            state.buyingPower = computeBuyingPower(investments, assetClasses);
+
+            if (classDateMap.size > 0 || state.allData.length > 0) {
+              const uniqueDates = Array.from(
+                new Set([
+                  ...state.allData.map((d) => d.x),
+                  ...Array.from(classDateMap.values()).flatMap((map) => Array.from(map.keys())),
+                ])
+              ).sort((a, b) => a - b);
+              state.timelineDates = uniqueDates;
+            }
+
+            // Build investment-level series grouped by class
+            const datesForSeries = state.timelineDates.length ? state.timelineDates : (state.allData.map((d) => d.x) || []);
+            const classSeries = new Map();
+            classInvestmentSeries.forEach((invMap, className) => {
+              const datasets = [];
+              let idx = 0;
+              invMap.forEach((series, invKey) => {
+                const colorBase = COLOR_PALETTE[idx % COLOR_PALETTE.length];
+                const data = datesForSeries.map((ts) => ({ x: ts, y: toSeriesValue(series.val, ts) }));
+                const priceData = datesForSeries.map((ts) => ({ x: ts, y: toSeriesValue(series.price, ts) }));
+                datasets.push({
+                  label: series.label || invKey,
+                  data,
+                  priceData,
+                  borderColor: colorBase,
+                  backgroundColor: "transparent",
+                  fill: false,
+                  tension: LINE_TENSION,
+                  borderWidth: LINE_WIDTH,
+                  borderCapStyle: "round",
+                  borderJoinStyle: "round",
+                  ...getLinePointStyle(data),
+                });
+                idx++;
+              });
+              classSeries.set(className, datasets);
+            });
+            state.classInvestmentSeries = classSeries;
+            if (!state.classSelection && classSeries.size) {
+              state.classSelection = ALL_CLASSES_KEY;
+            }
+
+            computeTotalValueSeries(classSeries);
+            computePerformanceSeries();
+      }
+
+      els.loader.classList.add("hidden");
+            // Build holdingsByClass from latest values only if we didn't already from current positions
+            if (!holdingsByClass.size && holdingsLatest.size) {
+              holdingsLatest.forEach((entry) => {
+                const { name, value, className, shares, unitLabel } = entry;
+                if (!Number.isFinite(value) || value <= 0) return;
+                if (!holdingsByClass.has(className)) holdingsByClass.set(className, []);
+                holdingsByClass.get(className).push({ name: name || "Investment", value, shares, unitLabel });
+              });
+            }
+
+            // Flatten holdings into a single list for holdings donut
+            const holdingsAgg = new Map();
+            let colorIdx = 0;
+            holdingsByClass.forEach((items, clsName) => {
+              (items || []).forEach((item) => {
+                if (!item || !item.name || !Number.isFinite(item.value) || item.value <= 0) return;
+	                const key = `${item.name}`;
+	                const prev = holdingsAgg.get(key);
+	                const nextVal = (prev?.value || 0) + item.value;
+	                const color = prev?.color || COLOR_PALETTE[colorIdx % COLOR_PALETTE.length];
+	                const itemShares = getOptionalSharesValue(item.shares);
+	                const prevShares = getOptionalSharesValue(prev?.shares);
+	                const itemUnitLabel = item.unitLabel || getUnitLabel(item);
+	                const prevUnitLabel = prev?.unitLabel || (prev ? getUnitLabel(prev) : null);
+	                const hasItemShares = Number.isFinite(itemShares);
+	                const hasPrevShares = Number.isFinite(prevShares);
+                const sameUnitLabel = !prevUnitLabel || !itemUnitLabel || prevUnitLabel === itemUnitLabel;
+                const combinedShares = sameUnitLabel && hasItemShares && hasPrevShares
+                  ? prevShares + itemShares
+                  : sameUnitLabel && hasItemShares
+                  ? itemShares
+                  : sameUnitLabel && hasPrevShares
+                  ? prevShares
+                  : null;
+                holdingsAgg.set(key, {
+                  name: item.name,
+                  value: nextVal,
+                  color,
+                  className: clsName,
+                  shares: combinedShares,
+                  unitLabel: sameUnitLabel ? (prevUnitLabel || itemUnitLabel) : null,
+                });
+                if (!prev) colorIdx++;
+              });
+            });
+            state.holdingsBreakdown = Array.from(holdingsAgg.values()).sort((a, b) => b.value - a.value);
+      renderHoldings();
+      renderStockAnalytics();
+      renderStockRanking();
+      renderStockLots();
+      renderHoldingsPnlChart();
+	      if (state.performanceSeries.length || state.totalValueSeries.length) {
+	          setRange('365d');
+	      } else { 
+	          els.main.textContent = currencyFmt.format(0);
+	          if (els.profit) {
+	            els.profit.textContent = currencyFmt.format(0);
+	            els.profit.className = "hero-profit neutral";
+	          }
+	          els.delta.textContent = formatPercentValue(0);
+          els.delta.className = "hero-delta neutral";
+      }
+      renderClassOptions();
+      setClassRange(state.classRange || "365d");
+      renderClassDrillChart();
+      if (els.bp) els.bp.textContent = currencyFmt.format(state.buyingPower || 0);
+      postEmbedHeight();
+      if (refreshInBackground && rawData) {
+        window.setTimeout(() => {
+          refreshPortfolioInBackground({ profile, baseData: rawData, baseSource: rawDataSource });
+        }, 0);
+      }
+    }
+
+    initChart();
+    fetchData();
+
+    els.stockAnalyticsSortButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.stockAnalyticsSort;
+        if (!key) return;
+        if (state.stockAnalyticsSort?.key === key) {
+          state.stockAnalyticsSort.direction =
+            state.stockAnalyticsSort.direction === "desc" ? "asc" : "desc";
+        } else {
+          state.stockAnalyticsSort = {
+            key,
+            direction: getStockAnalyticsSortDefaultDirection(key),
+          };
+        }
+        renderStockAnalytics();
+      });
+    });
+
+    els.stockLotsSortButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.stockLotsSort;
+        if (!key) return;
+        if (state.stockLotsSort?.key === key) {
+          state.stockLotsSort.direction =
+            state.stockLotsSort.direction === "desc" ? "asc" : "desc";
+        } else {
+          state.stockLotsSort = {
+            key,
+            direction: getStockLotsSortDefaultDirection(key),
+          };
+        }
+        renderStockLots();
+      });
+    });
+
+    els.stockLotsToggle?.addEventListener("click", () => {
+      state.stockLotsCollapsed = !state.stockLotsCollapsed;
+      renderStockLots();
+    });
+
+    document.querySelectorAll("[data-ranges] [data-range]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelector("[data-ranges] .pill.active")?.classList.remove("active");
+        btn.classList.add("active");
+        setRange(btn.dataset.range);
+      });
+    });
+
+    els.classOptions?.addEventListener("change", (event) => {
+      const nextSelection = event.target.value;
+      if (!nextSelection || nextSelection === state.classSelection) return;
+      state.classSelection = nextSelection;
+      state.classHoverTs = null;
+      renderClassOptions();
+      updateClassSeries();
+      renderClassDrillChart();
+    });
+
+    els.classModes?.addEventListener("change", (event) => {
+      setClassMode(event.target.value);
+      renderClassDrillChart();
+    });
+
+    els.classRanges?.addEventListener("change", (event) => {
+      setClassRange(event.target.value);
+      renderClassDrillChart();
+    });
+
+    window.addEventListener("resize", () => { syncResponsiveCharts(); });
+
+  </script>
+</body>
+</html>

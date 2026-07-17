@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="header.css?v=9" />
+  <style>
+    /* --- Shared Variables from Other Page --- */
+    :root {
+      --glass-card-bg: rgba(255, 255, 255, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.8);
+      --glass-highlight: rgba(255, 255, 255, 0.4);
+      --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #007aff;
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+    
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: #f5f5f7;
+      min-height: 100vh;
+      padding-bottom: 4rem;
+    }
+
+    /* --- Layout Structure Matched --- */
+    .page-shell {
+      width: 85vw;
+      margin: 1.5rem auto 2rem; /* Matched margins */
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* --- Glass Card Style Matched --- */
+    .card {
+      background: var(--glass-card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-highlight);
+      padding: 1.5rem;
+    }
+
+    /* --- Typography Matched --- */
+    h1 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+      color: var(--text-main);
+    }
+    .subtitle {
+      margin: 0.35rem 0 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* --- Button Styling (Updated to fit new theme) --- */
+    .signout-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.85rem;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-family: inherit;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .signout-btn:hover { opacity: 0.9; }
+    .signout-btn:active { transform: translateY(1px); }
+
+    /* --- Performance Embed --- */
+    .performance-embed-wrapper {
+      margin-top: 0.5rem;
+      border: none;
+      border-radius: 0;
+      overflow: visible;
+      box-shadow: none;
+      padding: 0;
+      background: transparent;
+    }
+    .performance-embed-frame {
+      width: 100%;
+      min-height: 820px;
+      border: none;
+      display: block;
+      background: transparent;
+      box-shadow: none !important;
+      filter: none !important;
+    }
+
+    @media (max-width: 650px) {
+      .page-shell {
+        width: 85vw;
+        margin: 1rem auto 1.25rem;
+        padding: 0;
+      }
+      .performance-embed-frame {
+        min-height: 620px;
+      }
+    }
+
+    /* Login Specific Utilities */
+    [hidden] { display: none !important; }
+    .error-msg {
+      color: #ef4444;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body data-page="main">
+  <div data-header-placeholder></div>
+
+  <main class="page-shell">
+    <div class="performance-embed-wrapper">
+      <iframe
+        class="performance-embed-frame"
+        data-performance-frame
+        title="Performance"
+        src="performance.html?embed=1&v=3"
+        allow="clipboard-read; clipboard-write">
+      </iframe>
+    </div>
+  </main>
+
+  <script type="module">
+    import { ROUTES, loadHeader, requireProfile } from "./app-shell.js?v=4";
+
+    const frame = document.querySelector("[data-performance-frame]");
+    const FRAME_SRC = "performance.html?embed=1&v=3";
+    const getMinFrameHeight = () => (window.innerWidth <= 650 ? 560 : 720);
+
+    const setFrameHeight = (height) => {
+      if (!frame) return;
+      const nextHeight = Math.max(getMinFrameHeight(), Number(height) || 0);
+      if (frame.dataset.height === String(nextHeight)) return;
+      frame.dataset.height = String(nextHeight);
+      frame.style.height = `${nextHeight}px`;
+    };
+
+    const syncFrameHeight = () => {
+      if (!frame) return;
+      try {
+        const doc = frame.contentDocument || frame.contentWindow?.document;
+        setFrameHeight(doc?.documentElement?.scrollHeight);
+      } catch {
+        // Ignore same-origin read failures during load churn.
+      }
+    };
+
+    const initPerformanceEmbed = () => {
+      if (!frame) return;
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== frame.contentWindow) return;
+        if (event.data?.type === "performance-embed-height") {
+          setFrameHeight(event.data.height);
+        }
+      });
+
+      frame.addEventListener("load", () => {
+        syncFrameHeight();
+        requestAnimationFrame(syncFrameHeight);
+        window.setTimeout(syncFrameHeight, 300);
+      });
+
+      if (frame.getAttribute("src") !== FRAME_SRC) {
+        frame.src = FRAME_SRC;
+      }
+      syncFrameHeight();
+      requestAnimationFrame(syncFrameHeight);
+      window.setTimeout(syncFrameHeight, 300);
+      window.addEventListener("resize", () => {
+        syncFrameHeight();
+        requestAnimationFrame(syncFrameHeight);
+      });
+    };
+
+    const init = async () => {
+      if (!requireProfile(ROUTES.login)) return;
+      initPerformanceEmbed();
+      try {
+        await loadHeader();
+      } catch (error) {
+        console.error("Failed to load header", error);
+      }
+    };
+
+    init().catch((error) => {
+      console.error("Failed to initialize home page", error);
+    });
+  </script>
+</body>
+</html>

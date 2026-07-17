@@ -1,0 +1,208 @@
+/* Core Variables for the "Liquid Glass" Feel */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-highlight: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --danger: #ef4444;
+  --ease-apple: cubic-bezier(0.25, 1, 0.5, 1);
+  --app-shell-width: 80vw;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --- Layout --- */
+
+.global-header {
+  width: 100%;
+  padding: 1.5rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.global-header__container {
+  width: var(--app-shell-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  position: relative;
+  
+  /* GLASSMORPHISM STYLES */
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  
+  /* The "Light Edge" effect */
+  border: 1px solid var(--glass-border);
+  box-shadow: 
+    0 4px 6px -1px rgba(0, 0, 0, 0.02),
+    var(--glass-shadow),
+    inset 0 0 0 1px var(--glass-highlight); 
+    
+  border-radius: 9999px; /* Pill Shape */
+  padding: 0.5rem 0.75rem 0.5rem 1.5rem;
+  transition: all 0.3s var(--ease-apple);
+}
+
+body:not([data-embed="true"]) .page-shell {
+  width: var(--app-shell-width) !important;
+}
+
+/* --- Brand --- */
+
+.global-header__brand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text-main);
+  margin-right: auto; 
+}
+
+.global-header__brand:hover,
+.global-header__brand:focus,
+.global-header__brand:focus-visible,
+.global-header__brand:active,
+.global-header__brand .header-masthead,
+.global-header__brand:hover .header-masthead,
+.global-header__brand:focus .header-masthead,
+.global-header__brand:focus-visible .header-masthead,
+.global-header__brand:active .header-masthead {
+  text-decoration: none;
+}
+
+.header-masthead {
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-size: 1rem;
+}
+
+/* --- Menu Wrapper --- */
+
+.global-header__menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* --- The Toggle Button --- */
+
+.global-header__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text-main);
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 500;
+  font-size: 0.85rem;
+  transition: all 0.2s var(--ease-apple);
+}
+
+.global-header__toggle:hover,
+.global-header__toggle:focus {
+  background: rgba(0, 0, 0, 0.04);
+  transform: scale(1.02);
+}
+
+.global-header__chevron {
+  font-size: 0.7rem;
+  opacity: 0.5;
+  margin-top: 1px;
+}
+
+/* --- The Dropdown --- */
+
+.global-header__dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  width: 220px;
+  background: #ffffff;
+  background-color: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 1.25rem;
+  box-shadow: 
+    0 20px 40px rgba(0,0,0,0.08), 
+    0 10px 15px rgba(0,0,0,0.03);
+  overflow: hidden;
+  padding: 0.35rem;
+  transform-origin: top right;
+  animation: menu-pop 0.25s var(--ease-apple);
+}
+
+.global-header__dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  color: var(--text-main);
+  text-decoration: none;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 500;
+  font-size: 0.85rem;
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0.8rem;
+  transition: background 0.15s ease;
+}
+
+.global-header__dropdown-item:hover,
+.global-header__dropdown-item:focus,
+.global-header__dropdown-item:focus-visible,
+.global-header__dropdown-item:active {
+  text-decoration: none;
+}
+
+.global-header__dropdown-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.global-header__dropdown-item--danger {
+  color: var(--danger);
+}
+
+.global-header__dropdown-icon {
+  opacity: 0.3;
+  font-size: 1rem;
+}
+
+.global-header__dropdown-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.06);
+  margin: 0.35rem 0.5rem;
+}
+
+@keyframes menu-pop {
+  0% { transform: scale(0.92) translateY(-8px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* --- Mobile / Phone Overrides --- */
+
+@media (max-width: 768px) {
+  :root {
+    --app-shell-width: 90vw;
+  }
+
+  .global-header__container {
+    padding: 0.5rem 1rem;
+    justify-content: space-between;
+  }
+}

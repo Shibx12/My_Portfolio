@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="header.css?v=9" />
+  <style>
+    :root {
+      --page-bg: #f6f8fb;
+      --card-bg: rgba(255, 255, 255, 0.7);
+      --card-border: rgba(255, 255, 255, 0.84);
+      --line: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0f6fff;
+      --gain: #15803d;
+      --warn: #a16207;
+      --loss: #b91c1c;
+      --shadow: 0 14px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: var(--page-bg);
+      padding-bottom: 4rem;
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    .page-shell {
+      width: min(1180px, 86vw);
+      margin: 1.5rem auto 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel,
+    .stock-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 1rem;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0.35rem;
+      font-size: 1.1rem;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 0.5rem;
+      font-size: 0.98rem;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin-bottom: 0.2rem;
+      font-size: 0.95rem;
+    }
+
+    .muted {
+      margin-bottom: 0;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .prompt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 230px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.8rem;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text-main);
+      outline: none;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .prompt-box:focus {
+      border-color: rgba(15, 111, 255, 0.5);
+      box-shadow: 0 0 0 3px rgba(15, 111, 255, 0.12);
+    }
+
+    .btn {
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.68rem 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .btn-secondary {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.88);
+      border-color: var(--line);
+    }
+
+    .summary-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .summary-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .history-list {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .history-summary {
+      flex: 1 1 380px;
+      margin: 0;
+      color: var(--text-main);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .history-summary strong {
+      font-weight: 800;
+    }
+
+    .history-select {
+      flex: 0 1 280px;
+      width: min(280px, 100%);
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.9)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.25 4.5 6 8.25 9.75 4.5' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat, no-repeat;
+      background-position: 0 0, right 1rem center;
+      background-size: auto, 0.72rem;
+      color: var(--text-main);
+      padding: 0.78rem 2.5rem 0.78rem 1rem;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .history-select:hover {
+      border-color: rgba(15, 23, 42, 0.12);
+      background-color: rgba(255,255,255,0.98);
+    }
+
+    .history-select:focus {
+      outline: none;
+      border-color: rgba(0, 113, 227, 0.2);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.08);
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: nowrap;
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+
+    .history-delete-btn {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-main);
+      padding: 0.78rem 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .history-delete-btn:hover:not(:disabled) {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #fff;
+    }
+
+    .history-delete-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .add-modal {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(200, 200, 200, 0.3);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+      transition: opacity 0.2s;
+    }
+
+    .add-modal__panel {
+      width: min(520px, 95vw);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 1.5rem;
+      padding: 1.75rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      animation: modal-up 0.3s ease;
+    }
+
+    .add-modal__header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .close-btn {
+      background: rgba(0,0,0,0.05);
+      border: none;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      color: var(--text-muted);
+      transition: background 0.2s;
+    }
+
+    .close-btn:hover {
+      background: rgba(0,0,0,0.1);
+    }
+
+    .confirm-copy {
+      margin: 0 0 1.25rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .confirm-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .btn-danger {
+      color: #fff;
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .btn-danger:hover {
+      background: #991b1b;
+      border-color: #991b1b;
+    }
+
+    @keyframes modal-up {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .stock-card {
+      padding: 1rem;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .stock-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.85rem;
+    }
+
+    .ticker {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .score {
+      flex: 0 0 auto;
+      min-width: 72px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      text-align: center;
+      padding: 0.55rem 0.6rem;
+    }
+
+    .score.score-positive {
+      background: rgba(21, 128, 61, 0.14);
+      color: var(--gain);
+    }
+
+    .score.score-negative {
+      background: rgba(185, 28, 28, 0.14);
+      color: var(--loss);
+    }
+
+    .score strong {
+      display: block;
+      font-size: 1.15rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stock-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .section-label {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .label-good { color: var(--gain); }
+    .label-watch { color: var(--warn); }
+    .label-risk { color: var(--loss); }
+
+    .stock-section ul {
+      margin: 0;
+      padding-left: 1.15rem;
+      color: var(--text-main);
+      line-height: 1.48;
+    }
+
+    .stock-section li {
+      margin-bottom: 0.25rem;
+    }
+
+    .empty {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    a {
+      color: #0b4fc0;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 980px) {
+      .prompt-head,
+      .history-list {
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .page-shell {
+        width: 90vw;
+        margin-top: 1rem;
+      }
+
+      .panel,
+      .stock-card {
+        padding: 0.85rem;
+      }
+
+      .history-actions,
+      .history-select {
+        width: 100%;
+      }
+
+      .history-actions {
+        flex-basis: 100%;
+        flex-wrap: wrap;
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body data-page="market-analysis">
+  <div data-header-placeholder></div>
+
+  <main class="page-shell">
+    <section class="panel">
+      <div class="prompt-head">
+        <h2 style="margin:0;">Prompt</h2>
+        <button class="btn btn-primary" type="button" data-run-analysis>Run market analysis</button>
+      </div>
+      <textarea class="prompt-box" data-prompt-box spellcheck="false"></textarea>
+    </section>
+
+    <section class="panel">
+      <div class="history-list" data-history-list>
+        <p class="empty">No saved market analysis yet.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Portfolio Summary</h2>
+      <ul class="summary-list" data-summary-list>
+        <li>Run market analysis to generate a concise fundamental and market summary.</li>
+      </ul>
+    </section>
+
+    <section class="stock-grid" data-stock-grid>
+      <div class="stock-card">
+        <p class="empty">Current holding cards will appear here after portfolio data loads.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="add-modal hidden" data-delete-modal>
+    <div class="add-modal__panel" data-delete-modal-panel>
+      <div class="add-modal__header">
+        <div>
+          <h3 style="margin:0; font-size:1rem;">Delete saved market analysis</h3>
+        </div>
+        <button class="close-btn" type="button" aria-label="Close" data-delete-modal-close>&times;</button>
+      </div>
+      <p class="confirm-copy" data-delete-modal-copy>
+        Remove this saved history entry from local storage and Firebase?
+      </p>
+      <div class="confirm-actions">
+        <button class="btn btn-danger" type="button" data-confirm-delete-history>Delete saved history</button>
+        <button class="btn btn-secondary" type="button" data-cancel-delete-history>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+    import { getPortfolioCacheKey, isDemoProfile, loadHeader, requireProfile, getUserId } from "./app-shell.js?v=4";
+    import { getUserDocRef } from "./firebase-core.js";
+    import { getPositionValue, getUnitLabel } from "./portfolio-model.js";
+
+    const FIRESTORE_TIMEOUT_MS = 5500;
+    const DAY_MS = 86400000;
+    const QUANT_ANALYSIS_DATA_URL = "data/quant-analysis.json";
+    const GEMINI_API_KEY = "AIzaSyCbJ7FfyzDzdZQb_O90nZqC0AEfSI6umKs";
+    const GEMINI_MODELS = ["gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
+    const AI_HISTORY_FIELD = "aiAnalysisHistory";
+    const AI_HISTORY_SEEDED_FIELD = "aiAnalysisSampleHistorySeededAt";
+    const AI_HISTORY_LOCAL_KEY = "aiAnalysis.history";
+    const AI_HISTORY_LOCAL_SEEDED_KEY = "aiAnalysis.sampleHistorySeeded";
+    const AI_HISTORY_LIMIT = 20;
+    const AI_HISTORY_DELETE_ARM_MS = 2500;
+    const DEFAULT_LIQUID_CLASS_ID = "default-liquid-assets";
+    const DEFAULT_STOCK_CLASS_ID = "default-stocks";
+    const FACTORS = [
+      { key: "forwardEarningsYield", label: "Forward E/P" },
+      { key: "roic", label: "ROIC" },
+      { key: "businessMomentum", label: "Business momentum" },
+    ];
+
+    const els = {
+      run: document.querySelector("[data-run-analysis]"),
+      promptBox: document.querySelector("[data-prompt-box]"),
+      summaryList: document.querySelector("[data-summary-list]"),
+      historyList: document.querySelector("[data-history-list]"),
+      stockGrid: document.querySelector("[data-stock-grid]"),
+      deleteModal: document.querySelector("[data-delete-modal]"),
+      deleteModalPanel: document.querySelector("[data-delete-modal-panel]"),
+      deleteModalClose: document.querySelector("[data-delete-modal-close]"),
+      deleteModalCopy: document.querySelector("[data-delete-modal-copy]"),
+      deleteModalCancel: document.querySelector("[data-cancel-delete-history]"),
+      deleteModalConfirm: document.querySelector("[data-confirm-delete-history]"),
+    };
+
+    const state = {
+      profile: null,
+      portfolio: null,
+      quantAnalysis: null,
+      holdingRows: [],
+      aiHistory: [],
+      activeHistoryId: "",
+      deleteArmedHistoryId: "",
+      pendingDeleteHistoryId: "",
+      sampleHistorySeeded: false,
+      sampleSeedInFlight: false,
+      prompt: "",
+    };
+
+    const currencyFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+    const pctFmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    const escapeHtml = (value = "") =>
+      String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+    const finiteNumber = (value) => {
+      if (value === null || value === undefined || value === "") return null;
+      const num = Number(value);
+      return Number.isFinite(num) ? num : null;
+    };
+
+    const formatCurrency = (value) => {
+      const num = finiteNumber(value);
+      return num === null ? "--" : currencyFmt.format(num);
+    };
+
+    const formatPercent = (value) => {
+      const num = finiteNumber(value);
+      return num === null ? "--" : `${pctFmt.format(num)}%`;
+    };
+
+    const formatNumber = (value, digits = 2) => {
+      const num = finiteNumber(value);
+      return num === null ? "--" : new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(num);
+    };
+
+    const promiseWithTimeout = (promise, timeoutMs = FIRESTORE_TIMEOUT_MS) =>
+      new Promise((resolve, reject) => {
+        const timeoutId = window.setTimeout(() => reject(new Error(`Timed out after ${timeoutMs}ms`)), timeoutMs);
+        Promise.resolve(promise)
+          .then((value) => {
+            window.clearTimeout(timeoutId);
+            resolve(value);
+          })
+          .catch((error) => {
+            window.clearTimeout(timeoutId);
+            reject(error);
+          });
+      });
+
+    const normalizePortfolioPayload = (data = {}) => ({
+      assetClasses: Array.isArray(data?.assetClasses) ? data.assetClasses : [],
+      investments: Array.isArray(data?.investments) ? data.investments : [],
+      priceHistory: Array.isArray(data?.priceHistory) ? data.priceHistory : [],
+      totalShares: Number(data?.totalShares) || 0,
+      quantAnalysis: data?.quantAnalysis || null,
+      [AI_HISTORY_FIELD]: Array.isArray(data?.[AI_HISTORY_FIELD]) ? data[AI_HISTORY_FIELD] : [],
+      [AI_HISTORY_SEEDED_FIELD]: typeof data?.[AI_HISTORY_SEEDED_FIELD] === "string" ? data[AI_HISTORY_SEEDED_FIELD] : "",
+    });
+
+    const hasPortfolioData = (data = {}) =>
+      Boolean(
+        (Array.isArray(data?.investments) && data.investments.length) ||
+        (Array.isArray(data?.priceHistory) && data.priceHistory.length) ||
+        (Array.isArray(data?.assetClasses) && data.assetClasses.length)
+      );
+
+    const readPortfolioCache = () => {
+      try {
+        const raw = localStorage.getItem(getPortfolioCacheKey(state.profile));
+        return normalizePortfolioPayload(raw ? JSON.parse(raw) : {});
+      } catch (error) {
+        console.error("Failed to read portfolio cache", error);
+        return normalizePortfolioPayload();
+      }
+    };
+
+    const writePortfolioCache = (payload = {}) => {
+      const normalized = normalizePortfolioPayload(payload);
+      try {
+        localStorage.setItem(getPortfolioCacheKey(state.profile), JSON.stringify(normalized));
+      } catch (error) {
+        console.error("Failed to write portfolio cache", error);
+      }
+      return normalized;
+    };
+
+    const getUserDoc = () => {
+      if (!state.profile?.email || isDemoProfile(state.profile)) return null;
+      return getUserDocRef(getUserId());
+    };
+
+    const fetchPortfolioData = async () => {
+      const cached = readPortfolioCache();
+      if (!state.profile?.email || isDemoProfile(state.profile)) return cached;
+
+      try {
+        const snap = await promiseWithTimeout(getDoc(getUserDocRef(getUserId())), FIRESTORE_TIMEOUT_MS);
+        const remote = normalizePortfolioPayload(snap.exists() ? snap.data() || {} : {});
+        if (hasPortfolioData(remote) || !hasPortfolioData(cached)) {
+          writePortfolioCache(remote);
+          return remote;
+        }
+      } catch (error) {
+        console.error("Failed to read portfolio data from Firestore", error);
+      }
+
+      return cached;
+    };
+
+    const getPreviousMonthKey = (today = new Date()) => {
+      const previousMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      return `${previousMonth.getFullYear()}-${String(previousMonth.getMonth() + 1).padStart(2, "0")}`;
+    };
+
+    const getQuantAnalysisMonth = (analysis = {}) => {
+      const rows = Array.isArray(analysis?.rows) ? analysis.rows : [];
+      return (
+        analysis?.summary?.endMonth ||
+        analysis?.summary?.rankingMonth ||
+        analysis?.stockRanking?.rankingMonth ||
+        rows.at(-1)?.month ||
+        ""
+      );
+    };
+
+    const extractQuantAnalysis = (data = {}) => {
+      const quantAnalysis = data?.quantAnalysis || {};
+      const candidates = [
+        quantAnalysis?.models?.[getPreviousMonthKey()],
+        quantAnalysis?.analysis,
+        quantAnalysis?.current,
+        quantAnalysis?.models?.[quantAnalysis?.modelMonth],
+        data,
+      ].filter((candidate) => Array.isArray(candidate?.stockRanking?.rows));
+      const targetMonth = getPreviousMonthKey();
+      return candidates.find((analysis) => getQuantAnalysisMonth(analysis) === targetMonth) || candidates[0] || null;
+    };
+
+    const loadQuantAnalysis = async (portfolio = {}) => {
+      const embedded = extractQuantAnalysis(portfolio);
+      if (embedded) return embedded;
+
+      if (state.profile?.email && !isDemoProfile(state.profile)) {
+        try {
+          const snap = await promiseWithTimeout(getDoc(getUserDocRef(getUserId())), FIRESTORE_TIMEOUT_MS);
+          const saved = extractQuantAnalysis(snap.exists() ? snap.data() || {} : {});
+          if (saved) return saved;
+        } catch (error) {
+          console.error("Failed to read saved quant analysis", error);
+        }
+      }
+
+      try {
+        const res = await fetch(`${QUANT_ANALYSIS_DATA_URL}?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Static quant analysis not found: ${res.status}`);
+        return extractQuantAnalysis(await res.json());
+      } catch (error) {
+        console.error("Failed to load static quant analysis", error);
+        return null;
+      }
+    };
+
+    const matchesLiquidName = (name = "") => {
+      const n = String(name || "").trim().toLowerCase();
+      return n === "liquid assets" || n === "liquid asset" || n === "cash" || n === "cash equivalents" || n.includes("liquid");
+    };
+
+    const matchesStockName = (name = "") => {
+      const n = String(name || "").trim().toLowerCase();
+      return n === "stock" || n === "stocks" || n.includes("stock");
+    };
+
+    const getClassName = (investment, assetClasses = []) =>
+      assetClasses.find((assetClass) => assetClass?.id === investment?.assetClassId)?.name ||
+      investment?.assetClassName ||
+      "";
+
+    const isLiquidInvestment = (investment, assetClasses = []) =>
+      Boolean(
+        investment?.assetClassId === DEFAULT_LIQUID_CLASS_ID ||
+        matchesLiquidName(investment?.name || "") ||
+        matchesLiquidName(investment?.assetClassName || "") ||
+        matchesLiquidName(getClassName(investment, assetClasses))
+      );
+
+    const isStockInvestment = (investment, assetClasses = []) =>
+      Boolean(investment?.assetClassId === DEFAULT_STOCK_CLASS_ID || matchesStockName(getClassName(investment, assetClasses)));
+
+    const toDayTimestamp = (value) => {
+      const ts = new Date(value).getTime();
+      return Number.isFinite(ts) ? Math.floor(ts / DAY_MS) * DAY_MS : null;
+    };
+
+    const toIsoDay = (dayTs) => new Date(dayTs).toISOString().slice(0, 10);
+
+    const normalizeTxType = (type = "") => {
+      const t = String(type || "").toLowerCase();
+      if (t === "sell") return "sell";
+      if (t === "buy") return "buy";
+      return "base";
+    };
+
+    const ensureTransactionsForInv = (investment, fallbackStartTs = null) => {
+      const raw = Array.isArray(investment?.transactions) ? investment.transactions : [];
+      const cleaned = raw
+        .map((transaction, index) => {
+          const dayTs = toDayTimestamp(transaction?.date || investment?.purchaseDate || investment?.date || fallbackStartTs);
+          const shares = Number(transaction?.shares);
+          const price = Number(transaction?.price);
+          if (!Number.isFinite(dayTs) || !Number.isFinite(shares) || !Number.isFinite(price)) return null;
+          if (shares <= 0 || price < 0) return null;
+          return {
+            id: transaction?.id || `${investment?.id || "inv"}-tx-${index}`,
+            type: normalizeTxType(transaction?.type),
+            date: toIsoDay(dayTs),
+            price,
+            shares,
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (cleaned.length) return cleaned;
+
+      const shares = Number(investment?.shares);
+      if (!Number.isFinite(shares) || shares <= 0) return [];
+
+      const fallbackDayTs = Number.isFinite(fallbackStartTs) ? fallbackStartTs : toDayTimestamp(Date.now());
+      const baseTs = toDayTimestamp(investment?.purchaseDate || investment?.date);
+      const baseDateIso = Number.isFinite(baseTs)
+        ? toIsoDay(baseTs)
+        : Number.isFinite(fallbackDayTs)
+        ? toIsoDay(fallbackDayTs)
+        : null;
+      if (!baseDateIso) return [];
+
+      return [{
+        id: `${investment?.id || "inv"}-base`,
+        type: "base",
+        date: baseDateIso,
+        price: Number(investment?.price) || 0,
+        shares,
+      }];
+    };
+
+    const buildOpenLots = (investment) => {
+      const fallbackStartTs = toDayTimestamp(investment?.purchaseDate || investment?.date) ?? toDayTimestamp(Date.now());
+      const lots = [];
+
+      ensureTransactionsForInv(investment, fallbackStartTs).forEach((transaction) => {
+        const shares = Number(transaction?.shares);
+        const price = Number(transaction?.price);
+        const dayTs = toDayTimestamp(transaction?.date || investment?.purchaseDate || investment?.date || fallbackStartTs);
+        if (!Number.isFinite(shares) || shares <= 0 || !Number.isFinite(dayTs)) return;
+
+        if (transaction?.type === "sell") {
+          let remaining = shares;
+          for (const lot of lots) {
+            if (remaining <= 1e-9) break;
+            const consumed = Math.min(lot.shares, remaining);
+            lot.shares -= consumed;
+            remaining -= consumed;
+          }
+          return;
+        }
+
+        if (!Number.isFinite(price) || price < 0) return;
+        lots.push({ shares, price, dayTs });
+      });
+
+      return lots.filter((lot) => lot.shares > 1e-9);
+    };
+
+    const normalizeRankingSymbol = (value = "") => String(value || "").trim().toUpperCase().replace(/\./g, "-");
+
+    const addRankingSymbolAlias = (symbols, symbol) => {
+      if (!symbol) return;
+      symbols.add(symbol);
+      if (symbol === "GOOG") symbols.add("GOOGL");
+      if (symbol === "GOOGL") symbols.add("GOOG");
+      if (symbol === "BRK-B") symbols.add("BRK.B");
+      if (symbol === "BRK.B") symbols.add("BRK-B");
+    };
+
+    const buildQuantScoreMap = (quantAnalysis = {}) => {
+      const rows = Array.isArray(quantAnalysis?.stockRanking?.rows) ? quantAnalysis.stockRanking.rows : [];
+      const scores = rows.map((row) => Number(row.score)).filter(Number.isFinite);
+      const min = scores.length ? Math.min(...scores) : null;
+      const max = scores.length ? Math.max(...scores) : null;
+      const span = Number.isFinite(max) && Number.isFinite(min) ? max - min : 0;
+      const map = new Map();
+
+      rows.forEach((row) => {
+        const score = Number(row.score);
+        const pointScore = span > 1e-12 && Number.isFinite(score) ? ((score - min) / span) * 100 : null;
+        const pointImpacts = {};
+        FACTORS.forEach((factor) => {
+          const contribution = Number(row.contributions?.[factor.key]);
+          pointImpacts[factor.key] = span > 1e-12 && Number.isFinite(contribution) ? (contribution / span) * 100 : null;
+        });
+
+        const aliases = new Set();
+        addRankingSymbolAlias(aliases, normalizeRankingSymbol(row.symbol));
+        aliases.forEach((symbol) => map.set(symbol, { ...row, pointScore, pointImpacts }));
+      });
+
+      return map;
+    };
+
+    const computeCashTotal = (investments = [], assetClasses = []) =>
+      investments
+        .filter((investment) => isLiquidInvestment(investment, assetClasses))
+        .reduce((sum, investment) => {
+          const price = Number(investment?.price);
+          const shares = Number(investment?.shares);
+          if (!Number.isFinite(price)) return sum;
+          if (!Number.isFinite(shares) || shares <= 0) return sum + Math.max(0, price);
+          return sum + Math.max(0, price * shares);
+        }, 0);
+
+    const computeHoldingRows = (portfolio = {}, quantAnalysis = {}) => {
+      const investments = Array.isArray(portfolio.investments) ? portfolio.investments : [];
+      const assetClasses = Array.isArray(portfolio.assetClasses) ? portfolio.assetClasses : [];
+      const quantBySymbol = buildQuantScoreMap(quantAnalysis);
+      const rowsByTicker = new Map();
+      const asOfTs = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+
+      investments.forEach((investment) => {
+        if (!isStockInvestment(investment, assetClasses)) return;
+        const lots = buildOpenLots(investment);
+        const sharesHeld = lots.reduce((sum, lot) => sum + lot.shares, 0);
+        if (!(sharesHeld > 0)) return;
+
+        const livePriceCandidate = Number(investment?.price);
+        const livePrice =
+          Number.isFinite(livePriceCandidate) && livePriceCandidate > 0
+            ? livePriceCandidate
+            : Number(lots[lots.length - 1]?.price);
+        if (!Number.isFinite(livePrice) || livePrice <= 0) return;
+
+        const ticker = String(investment?.ticker || investment?.symbol || investment?.name || "")
+          .trim()
+          .toUpperCase();
+        if (!ticker) return;
+
+        const key = normalizeRankingSymbol(ticker);
+        if (!rowsByTicker.has(key)) {
+          rowsByTicker.set(key, {
+            ticker,
+            currentValue: 0,
+            costBasis: 0,
+            shares: 0,
+            weightedShareDays: 0,
+            lots: [],
+            livePrice,
+            unitLabel: getUnitLabel(investment),
+            quant: quantBySymbol.get(key) || null,
+          });
+        }
+
+        const row = rowsByTicker.get(key);
+        row.livePrice = livePrice;
+        row.currentValue += getPositionValue({ investment, price: livePrice, quantity: sharesHeld });
+
+        lots.forEach((lot) => {
+          const costBasis = getPositionValue({ investment, price: lot.price, quantity: lot.shares });
+          const currentValue = getPositionValue({ investment, price: livePrice, quantity: lot.shares });
+          const heldDays = Math.max(0, (asOfTs - lot.dayTs) / DAY_MS);
+          row.shares += lot.shares;
+          row.costBasis += costBasis;
+          row.weightedShareDays += lot.shares * heldDays;
+          row.lots.push({
+            shares: lot.shares,
+            buyDate: toIsoDay(lot.dayTs),
+            buyPrice: lot.price,
+            heldDays,
+            costBasis,
+            currentValue,
+          });
+        });
+      });
+
+      const cashTotal = computeCashTotal(investments, assetClasses);
+      const stockTotal = Array.from(rowsByTicker.values()).reduce((sum, row) => sum + row.currentValue, 0);
+      const portfolioTotal = stockTotal + cashTotal;
+
+      const rows = Array.from(rowsByTicker.values())
+        .map((row) => {
+          const gainDollar = row.currentValue - row.costBasis;
+          const gainPct = row.costBasis > 0 ? (gainDollar / row.costBasis) * 100 : null;
+          const avgCost = row.shares > 0 ? row.costBasis / row.shares : null;
+          const avgHoldingDays = row.shares > 0 ? row.weightedShareDays / row.shares : null;
+          const quantScore = Number(row.quant?.pointScore);
+          return {
+            ...row,
+            gainDollar,
+            gainPct,
+            avgCost,
+            avgHoldingDays,
+            pctPortfolioInclCash: portfolioTotal > 0 ? (row.currentValue / portfolioTotal) * 100 : null,
+            pctStockOnly: stockTotal > 0 ? (row.currentValue / stockTotal) * 100 : null,
+            quantScore: Number.isFinite(quantScore) ? quantScore : null,
+          };
+        })
+        .sort((a, b) => b.currentValue - a.currentValue || a.ticker.localeCompare(b.ticker));
+
+      return { rows, cashTotal, stockTotal, portfolioTotal };
+    };
+
+    const normalizeBulletList = (items = []) => {
+      const list = Array.isArray(items) ? items : [items].filter(Boolean);
+      return list.slice(0, 3).map((item) => String(item || "").trim()).filter(Boolean);
+    };
+
+    const renderSummary = (items = []) => {
+      const bullets = normalizeBulletList(items).slice(0, 4);
+      els.summaryList.innerHTML = bullets.length
+        ? bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
+        : `<li>Run market analysis to generate the portfolio summary.</li>`;
+    };
+
+    const renderCards = (cards = []) => {
+      if (!els.stockGrid) return;
+      if (!cards.length) {
+        els.stockGrid.innerHTML = `<div class="stock-card"><p class="empty">No stock analysis yet.</p></div>`;
+        return;
+      }
+
+      els.stockGrid.innerHTML = cards.map((card) => {
+        const source = state.holdingRows.find((row) => normalizeRankingSymbol(row.ticker) === normalizeRankingSymbol(card.ticker)) || {};
+        const score = finiteNumber(card.score);
+        const scoreTone = score === null ? "" : score > 60 ? " score-positive" : score < 60 ? " score-negative" : "";
+        const good = normalizeBulletList(card.good);
+        const watch = normalizeBulletList(card.watch);
+        const risk = normalizeBulletList(card.risk);
+        return `
+          <article class="stock-card">
+            <div class="stock-head">
+              <div>
+                <p class="ticker">${escapeHtml(card.ticker || source.ticker || "Holding")}</p>
+              </div>
+              <div class="score${scoreTone}">
+                <strong>${score === null ? "--" : Math.max(0, Math.min(100, Math.round(score)))}</strong>
+              </div>
+            </div>
+            <div class="stock-section">
+              <p class="section-label label-good">Good</p>
+              <ul>${good.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+            </div>
+            <div class="stock-section">
+              <p class="section-label label-watch">Watch</p>
+              <ul>${watch.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+            </div>
+            <div class="stock-section">
+              <p class="section-label label-risk">Risk</p>
+              <ul>${risk.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+            </div>
+          </article>
+        `;
+      }).join("");
+    };
+
+    const getHistoryTimeLabel = (createdAt = "") => {
+      const date = new Date(createdAt);
+      if (!Number.isFinite(date.getTime())) return "Saved analysis";
+      return date.toLocaleString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    };
+
+    const getAveragePortfolioScore = (entry = null) => {
+      const scores = (Array.isArray(entry?.stocks) ? entry.stocks : [])
+        .map((stock) => finiteNumber(stock?.score))
+        .filter((score) => score !== null);
+      if (!scores.length) return "--";
+      const avg = scores.reduce((sum, score) => sum + score, 0) / scores.length;
+      return String(Math.round(avg));
+    };
+
+    const normalizeAiAnalysisEntry = (entry = {}) => ({
+      id: String(entry.id || entry.createdAt || `analysis-${Date.now()}`),
+      createdAt: String(entry.createdAt || new Date().toISOString()),
+      model: String(entry.model || ""),
+      summary: normalizeBulletList(entry.summary).slice(0, 4),
+      stocks: Array.isArray(entry.stocks) ? entry.stocks : [],
+      prompt: String(entry.prompt || ""),
+      holdings: Array.isArray(entry.holdings) ? entry.holdings : [],
+      source: String(entry.source || "run"),
+    });
+
+    let historyDeleteArmTimer = 0;
+
+    const clearHistoryDeleteArm = ({ rerender = true } = {}) => {
+      state.deleteArmedHistoryId = "";
+      if (historyDeleteArmTimer) {
+        window.clearTimeout(historyDeleteArmTimer);
+        historyDeleteArmTimer = 0;
+      }
+      if (rerender) renderHistory();
+    };
+
+    const armHistoryDelete = (entryId = "") => {
+      clearHistoryDeleteArm({ rerender: false });
+      state.deleteArmedHistoryId = entryId;
+      historyDeleteArmTimer = window.setTimeout(() => {
+        if (state.deleteArmedHistoryId === entryId) {
+          state.deleteArmedHistoryId = "";
+          historyDeleteArmTimer = 0;
+          renderHistory();
+        }
+      }, AI_HISTORY_DELETE_ARM_MS);
+      renderHistory();
+    };
+
+    const getHistoryEntryById = (entryId = "") =>
+      state.aiHistory.find((entry) => entry.id === entryId) || null;
+
+    const closeDeleteModal = () => {
+      state.pendingDeleteHistoryId = "";
+      els.deleteModal?.classList.add("hidden");
+      clearHistoryDeleteArm();
+    };
+
+    const openDeleteModal = (entryId = "") => {
+      const entry = getHistoryEntryById(entryId);
+      if (!entry || !els.deleteModal) return;
+      state.pendingDeleteHistoryId = entry.id;
+      if (els.deleteModalCopy) {
+        els.deleteModalCopy.textContent = `Delete the saved history entry for ${getHistoryTimeLabel(entry.createdAt)} from local storage and Firebase?`;
+      }
+      els.deleteModal.classList.remove("hidden");
+      els.deleteModalConfirm?.focus();
+    };
+
+    const renderHistory = () => {
+      if (!els.historyList) return;
+      const activeEntry =
+        state.aiHistory.find((entry) => entry.id === state.activeHistoryId) ||
+        state.aiHistory[0] ||
+        null;
+      if (!state.aiHistory.length) {
+        els.historyList.innerHTML = `
+          <p class="history-summary">Analysis as <strong>--</strong>, average score for portfolio is <strong>--</strong>.</p>
+          <div class="history-actions">
+            <select class="history-select" data-history-select disabled>
+              <option>No saved market analysis yet</option>
+            </select>
+            <button class="history-delete-btn" type="button" data-history-delete disabled>Delete</button>
+          </div>
+        `;
+        return;
+      }
+
+      els.historyList.innerHTML = `
+        <p class="history-summary">
+          Analysis as <strong>${escapeHtml(getHistoryTimeLabel(activeEntry?.createdAt || ""))}</strong>, average score for portfolio is <strong>${escapeHtml(getAveragePortfolioScore(activeEntry))}</strong>.
+        </p>
+        <div class="history-actions">
+          <select class="history-select" data-history-select title="Select a saved analysis.">
+            ${state.aiHistory.map((entry, index) => `
+              <option value="${index}"${entry.id === activeEntry?.id ? " selected" : ""}>
+                ${escapeHtml(getHistoryTimeLabel(entry.createdAt))}
+              </option>
+            `).join("")}
+          </select>
+          <button class="history-delete-btn" type="button" data-history-delete>Delete</button>
+        </div>
+      `;
+    };
+
+    const renderAnalysisEntry = (entry = null) => {
+      state.activeHistoryId = entry?.id || "";
+      if (!entry) {
+        renderLoadedState();
+        return;
+      }
+      renderSummary(entry.summary);
+      renderCards(entry.stocks);
+    };
+
+    const getCurrentHoldingsForHistory = () =>
+      state.holdingRows.map((row) => ({
+        ticker: row.ticker,
+        shares: Number(row.shares.toFixed(6)),
+      }));
+
+    const getAiHistoryCacheKey = () => {
+      const user = state.profile?.email || getUserId() || "anonymous";
+      return `${AI_HISTORY_LOCAL_KEY}.${String(user).toLowerCase()}`;
+    };
+
+    const readLocalAiHistory = () => {
+      try {
+        const cached = normalizeAiHistory(readPortfolioCache()?.[AI_HISTORY_FIELD] || []);
+        if (cached.length) return cached;
+        const userScoped = JSON.parse(localStorage.getItem(getAiHistoryCacheKey()) || "[]");
+        if (Array.isArray(userScoped) && userScoped.length) return userScoped;
+        const legacy = JSON.parse(localStorage.getItem(AI_HISTORY_LOCAL_KEY) || "[]");
+        return Array.isArray(legacy) ? legacy : [];
+      } catch (error) {
+        console.error("Failed to load local AI analysis history", error);
+        return [];
+      }
+    };
+
+    const writeLocalAiHistory = (history = []) => {
+      writePortfolioCache({
+        ...readPortfolioCache(),
+        [AI_HISTORY_FIELD]: normalizeAiHistory(history),
+      });
+      try {
+        localStorage.setItem(getAiHistoryCacheKey(), JSON.stringify(history));
+      } catch (error) {
+        console.error("Failed to write local AI analysis history", error);
+      }
+    };
+
+    const getAiHistorySeededCacheKey = () => {
+      const user = state.profile?.email || getUserId() || "anonymous";
+      return `${AI_HISTORY_LOCAL_SEEDED_KEY}.${String(user).toLowerCase()}`;
+    };
+
+    const readLocalSampleSeeded = () =>
+      Boolean(readPortfolioCache()?.[AI_HISTORY_SEEDED_FIELD]) ||
+      localStorage.getItem(getAiHistorySeededCacheKey()) === "true";
+
+    const writeLocalSampleSeeded = (seededAt = new Date().toISOString()) => {
+      writePortfolioCache({
+        ...readPortfolioCache(),
+        [AI_HISTORY_SEEDED_FIELD]: seededAt,
+      });
+      try {
+        localStorage.setItem(getAiHistorySeededCacheKey(), "true");
+      } catch (error) {
+        console.error("Failed to write local AI sample seed flag", error);
+      }
+    };
+
+    const markSampleHistorySeeded = async () => {
+      const seededAt = new Date().toISOString();
+      state.sampleHistorySeeded = true;
+      writeLocalSampleSeeded(seededAt);
+      const userDoc = getUserDoc();
+      if (userDoc) {
+        await promiseWithTimeout(
+          setDoc(userDoc, { [AI_HISTORY_SEEDED_FIELD]: seededAt }, { merge: true }),
+          FIRESTORE_TIMEOUT_MS
+        );
+      }
+    };
+
+    const normalizeAiHistory = (history = []) =>
+      (Array.isArray(history) ? history : [])
+        .map(normalizeAiAnalysisEntry)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, AI_HISTORY_LIMIT);
+
+    const mergeAiHistory = (...historyGroups) => {
+      const byKey = new Map();
+      historyGroups.flat().forEach((entry) => {
+        const normalized = normalizeAiAnalysisEntry(entry);
+        const key = normalized.id || `${normalized.createdAt}-${normalized.model}`;
+        const existing = byKey.get(key);
+        if (!existing || String(normalized.source || "") !== "sample") {
+          byKey.set(key, normalized);
+        }
+      });
+      return normalizeAiHistory(Array.from(byKey.values()));
+    };
+
+    const loadAiAnalysisHistory = () => {
+      const localHistory = normalizeAiHistory(readLocalAiHistory());
+      state.aiHistory = localHistory;
+      state.sampleHistorySeeded = readLocalSampleSeeded();
+      renderHistory();
+      return state.aiHistory;
+    };
+
+    const saveAiAnalysisEntry = async ({ parsed, prompt, model, createdAt = new Date().toISOString(), source = "run" }) => {
+      const entry = normalizeAiAnalysisEntry({
+        id: `ai-${new Date(createdAt).getTime() || Date.now()}`,
+        createdAt,
+        model,
+        summary: Array.isArray(parsed?.summary) ? parsed.summary : [],
+        stocks: Array.isArray(parsed?.stocks) ? parsed.stocks : [],
+        prompt,
+        holdings: getCurrentHoldingsForHistory(),
+        source,
+      });
+      clearHistoryDeleteArm({ rerender: false });
+      state.activeHistoryId = entry.id;
+      const nextHistory = [entry, ...state.aiHistory]
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, AI_HISTORY_LIMIT);
+
+      state.aiHistory = nextHistory;
+      renderHistory();
+      await persistAiHistory(nextHistory);
+
+      return entry;
+    };
+
+    const persistAiHistory = async (history = state.aiHistory) => {
+      const normalized = normalizeAiHistory(history);
+      state.aiHistory = normalized;
+      renderHistory();
+      writeLocalAiHistory(normalized);
+
+      const userDoc = getUserDoc();
+      if (userDoc) {
+        await promiseWithTimeout(
+          setDoc(userDoc, { [AI_HISTORY_FIELD]: normalized }, { merge: true }),
+          FIRESTORE_TIMEOUT_MS
+        );
+      }
+      return normalized;
+    };
+
+    const deleteAiAnalysisEntry = async (entryId = "") => {
+      if (!entryId) return;
+      const nextHistory = state.aiHistory.filter((entry) => entry.id !== entryId);
+      const deletedActive = state.activeHistoryId === entryId;
+      clearHistoryDeleteArm({ rerender: false });
+      closeDeleteModal();
+      if (deletedActive) {
+        state.activeHistoryId = nextHistory[0]?.id || "";
+      }
+      await persistAiHistory(nextHistory);
+      renderCurrentState();
+    };
+
+    const renderLoadedState = () => {
+      state.activeHistoryId = "";
+      clearHistoryDeleteArm({ rerender: false });
+      renderSummary();
+      renderCards([]);
+    };
+
+    const syncPromptFromHoldings = () => {
+      const nextPrompt = buildPrompt({ rows: state.holdingRows });
+      const currentPrompt = els.promptBox?.value || "";
+      const shouldReplacePrompt =
+        !currentPrompt.trim() ||
+        currentPrompt.trim() === state.prompt.trim();
+
+      state.prompt = nextPrompt;
+      if (els.promptBox && shouldReplacePrompt) {
+        els.promptBox.value = nextPrompt;
+      }
+    };
+
+    const applyPortfolioState = (portfolio = {}) => {
+      state.portfolio = normalizePortfolioPayload(portfolio);
+      state.quantAnalysis = extractQuantAnalysis(state.portfolio);
+      const computed = computeHoldingRows(state.portfolio, state.quantAnalysis || {});
+      state.holdingRows = computed.rows;
+      syncPromptFromHoldings();
+    };
+
+    const renderCurrentState = () => {
+      renderHistory();
+      const activeEntry =
+        state.aiHistory.find((entry) => entry.id === state.activeHistoryId) ||
+        state.aiHistory[0] ||
+        null;
+      if (activeEntry) renderAnalysisEntry(activeEntry);
+      else renderLoadedState();
+
+      if (!hasPortfolioData(state.portfolio)) {
+        renderSummary(["No portfolio data found."]);
+      } else if (!state.holdingRows.length) {
+        renderSummary(["No current stock holdings found."]);
+      }
+
+      updateRunEnabled();
+    };
+
+    const mergeCachedAndRemotePayload = (remote = {}, cached = {}) => {
+      const normalizedRemote = normalizePortfolioPayload(remote);
+      const normalizedCached = normalizePortfolioPayload(cached);
+      const useRemotePortfolio = hasPortfolioData(normalizedRemote) || !hasPortfolioData(normalizedCached);
+      return normalizePortfolioPayload({
+        assetClasses: useRemotePortfolio ? normalizedRemote.assetClasses : normalizedCached.assetClasses,
+        investments: useRemotePortfolio ? normalizedRemote.investments : normalizedCached.investments,
+        priceHistory: useRemotePortfolio ? normalizedRemote.priceHistory : normalizedCached.priceHistory,
+        totalShares: useRemotePortfolio ? normalizedRemote.totalShares : normalizedCached.totalShares,
+        quantAnalysis: useRemotePortfolio ? normalizedRemote.quantAnalysis : normalizedCached.quantAnalysis,
+        [AI_HISTORY_FIELD]: mergeAiHistory(
+          normalizedRemote[AI_HISTORY_FIELD],
+          normalizedCached[AI_HISTORY_FIELD],
+          state.aiHistory
+        ),
+        [AI_HISTORY_SEEDED_FIELD]:
+          normalizedRemote[AI_HISTORY_SEEDED_FIELD] || normalizedCached[AI_HISTORY_SEEDED_FIELD] || "",
+      });
+    };
+
+    const shouldSyncMergedHistoryToFirebase = (remote = {}, merged = {}) => {
+      const normalizedRemoteHistory = normalizeAiHistory(remote?.[AI_HISTORY_FIELD] || []);
+      const normalizedMergedHistory = normalizeAiHistory(merged?.[AI_HISTORY_FIELD] || []);
+      const remoteSeededAt = String(remote?.[AI_HISTORY_SEEDED_FIELD] || "");
+      const mergedSeededAt = String(merged?.[AI_HISTORY_SEEDED_FIELD] || "");
+      return (
+        JSON.stringify(normalizedRemoteHistory) !== JSON.stringify(normalizedMergedHistory) ||
+        remoteSeededAt !== mergedSeededAt
+      );
+    };
+
+    let firebaseRefreshPromise = null;
+
+    const refreshFromFirebase = async ({ force = false } = {}) => {
+      const userDoc = getUserDoc();
+      if (!userDoc) return null;
+      if (firebaseRefreshPromise) return firebaseRefreshPromise;
+
+      const cached = readPortfolioCache();
+      const hasCachedState =
+        hasPortfolioData(cached) ||
+        normalizeAiHistory(cached?.[AI_HISTORY_FIELD] || []).length ||
+        Boolean(cached?.[AI_HISTORY_SEEDED_FIELD]);
+      if (!force && !hasCachedState) return null;
+
+      firebaseRefreshPromise = (async () => {
+        try {
+          const snap = await promiseWithTimeout(getDoc(userDoc), FIRESTORE_TIMEOUT_MS);
+          const remote = snap.exists() ? snap.data() || {} : {};
+          const merged = mergeCachedAndRemotePayload(remote, cached);
+          writePortfolioCache(merged);
+          if (shouldSyncMergedHistoryToFirebase(remote, merged)) {
+            await promiseWithTimeout(
+              setDoc(
+                userDoc,
+                {
+                  [AI_HISTORY_FIELD]: normalizeAiHistory(merged[AI_HISTORY_FIELD]),
+                  [AI_HISTORY_SEEDED_FIELD]: String(merged[AI_HISTORY_SEEDED_FIELD] || ""),
+                },
+                { merge: true }
+              ),
+              FIRESTORE_TIMEOUT_MS
+            );
+          }
+          applyPortfolioState(merged);
+          state.aiHistory = normalizeAiHistory(merged[AI_HISTORY_FIELD]);
+          state.sampleHistorySeeded = Boolean(merged[AI_HISTORY_SEEDED_FIELD]);
+          renderCurrentState();
+          return merged;
+        } catch (error) {
+          console.error("Failed to load AI analysis data from Firebase", error);
+          return null;
+        } finally {
+          firebaseRefreshPromise = null;
+        }
+      })();
+
+      return firebaseRefreshPromise;
+    };
+
+    const buildPrompt = ({ rows = [] } = {}) => {
+      const today = new Date().toISOString().slice(0, 10);
+      const investments = Array.isArray(state.portfolio?.investments) ? state.portfolio.investments : [];
+      const assetClasses = Array.isArray(state.portfolio?.assetClasses) ? state.portfolio.assetClasses : [];
+      const cashTotal = computeCashTotal(investments, assetClasses);
+      const currentHoldings = rows.slice(0, 35).map((row) => ({
+        ticker: row.ticker,
+        shares: Number(row.shares.toFixed(6)),
+      }));
+
+      return `You are the Market Analysis page for a personal portfolio dashboard. Today is ${today}.
+
+Use Google Search before answering. Focus on the latest information from the current week and the last 7 days, with a strong focus on today and yesterday's news. For each company, search:
+- This week's company-specific news, product moves, earnings updates, guidance, management comments, lawsuits/regulation, partnerships, AI/product announcements, layoffs/hiring, supply-chain news, and competitive changes.
+- Whether what the company is saying looks credible or looks like hype/bragging/PR without real proof.
+- Reddit and retail-investor discussion, especially current-week threads when available. Treat Reddit as sentiment/anecdotal evidence, not fact.
+- Broader market or sector context only when it directly affects the company's near-future outlook.
+
+Score each holding from 0 to 100 where 100 is best for the company's forward-looking setup over the next 1 to 3 months. The score should heavily weight latest news quality, proof that management claims are real, product/business momentum, Reddit/investor sentiment, and near-term market setup.
+
+Do not give buy/sell orders. Do not mention cost basis, portfolio weight, quant score, charts, PE ratios, moving averages, or other math-driven analysis. You may use shares held and available cash only as practical context for urgency and risk attention. Be concise and practical.
+
+Return only one raw JSON object. Do not wrap it in markdown fences. Do not add citations inside the JSON. Do not add any prose before or after the JSON. Cover every ticker in currentHoldings.
+Schema:
+{
+  "summary": ["max 4 bullets on the week's overall news/sentiment picture across these holdings"],
+  "stocks": [
+    {
+      "ticker": "AAPL",
+      "score": 0,
+      "good": ["1-3 bullets on credible positive news, real company progress, or constructive sentiment"],
+      "watch": ["1-3 bullets on what to verify next, especially whether company claims become real execution"],
+      "risk": ["1-3 bullets on hype/bragging risk, negative news, skeptical Reddit view, or near-term business/market risk"]
+    }
+  ]
+}
+
+currentHoldings:
+${JSON.stringify(currentHoldings, null, 2)}
+
+availableCashUsd:
+${Number(cashTotal.toFixed(2))}
+`;
+    };
+
+    const stripJsonFence = (text = "") =>
+      String(text)
+        .trim()
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/```$/i, "")
+        .trim();
+
+    const parseAiJson = (text = "") => {
+      const clean = stripJsonFence(text);
+      try {
+        return JSON.parse(clean);
+      } catch {
+        const match = clean.match(/\{[\s\S]*\}/);
+        if (match) return JSON.parse(match[0]);
+        throw new Error("Gemini did not return valid JSON.");
+      }
+    };
+
+    const getGeminiText = (response = {}) =>
+      (response?.candidates?.[0]?.content?.parts || [])
+        .map((part) => part?.text || "")
+        .filter(Boolean)
+        .join("\n")
+        .trim();
+
+    const buildGeminiBody = ({ prompt, useSearch = true, forceJson = false }) => {
+      const body = {
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.2,
+          topP: 0.85,
+          maxOutputTokens: 4096,
+        },
+      };
+      if (useSearch) body.tools = [{ google_search: {} }];
+      if (forceJson) body.generationConfig.responseMimeType = "application/json";
+      return body;
+    };
+
+    const callGemini = async ({ apiKey, model, prompt, useSearch = true, forceJson = false }) => {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify(buildGeminiBody({ prompt, useSearch, forceJson })),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const error = new Error(data?.error?.message || `Gemini request failed with HTTP ${res.status}`);
+        error.status = res.status;
+        error.model = model;
+        throw error;
+      }
+      return data;
+    };
+
+    const shouldTryFallbackModel = (error) =>
+      [429, 500, 502, 503, 504].includes(Number(error?.status));
+
+    const callGeminiWithFallback = async ({ apiKey, prompt, quiet = false }) => {
+      let lastError = null;
+      for (const model of GEMINI_MODELS) {
+        try {
+          if (!quiet) renderSummary([`Gemini is checking current news with ${model}.`]);
+          const response = await callGemini({ apiKey, model, prompt });
+          response._model = model;
+          return response;
+        } catch (error) {
+          lastError = error;
+          console.error(`Gemini request failed for ${model}`, error);
+          if (!shouldTryFallbackModel(error)) break;
+        }
+      }
+      throw lastError || new Error("Gemini request failed.");
+    };
+
+    const buildJsonRepairPrompt = (rawText = "") => `Convert the following Gemini answer into valid JSON for this exact schema:
+{
+  "summary": ["max 4 strings"],
+  "stocks": [
+    {
+      "ticker": "AAPL",
+      "score": 0,
+      "good": ["1-3 strings"],
+      "watch": ["1-3 strings"],
+      "risk": ["1-3 strings"]
+    }
+  ]
+}
+
+Rules:
+- Return JSON only.
+- Do not add markdown.
+- Keep every ticker that appears in the raw answer.
+- Preserve the meaning of good/watch/risk points.
+- If a score is missing, use 50.
+
+Raw answer:
+${rawText}`;
+
+    const repairJsonWithGemini = async ({ apiKey, rawText, quiet = false }) => {
+      let lastError = null;
+      for (const model of GEMINI_MODELS) {
+        try {
+          if (!quiet) renderSummary([`Formatting Gemini response as JSON with ${model}.`]);
+          const response = await callGemini({
+            apiKey,
+            model,
+            prompt: buildJsonRepairPrompt(rawText),
+            useSearch: false,
+            forceJson: true,
+          });
+          return parseAiJson(getGeminiText(response));
+        } catch (error) {
+          lastError = error;
+          console.error(`Gemini JSON repair failed for ${model}`, error);
+          if (!shouldTryFallbackModel(error)) break;
+        }
+      }
+      throw lastError || new Error("Could not format Gemini response as JSON.");
+    };
+
+    const parseOrRepairAiJson = async ({ apiKey, response, quiet = false }) => {
+      const rawText = getGeminiText(response);
+      if (!rawText) {
+        const error = new Error("AI did not return any content.");
+        error.code = "EMPTY_RESPONSE";
+        throw error;
+      }
+      try {
+        return parseAiJson(rawText);
+      } catch (error) {
+        console.warn("Initial Gemini response was not valid JSON; attempting repair.", error, rawText);
+        return repairJsonWithGemini({ apiKey, rawText, quiet });
+      }
+    };
+
+    const getAiErrorCode = (error = null) => {
+      if (Number.isFinite(Number(error?.status))) return `HTTP ${Number(error.status)}`;
+      if (error?.code) return String(error.code);
+      return "UNKNOWN";
+    };
+
+    const getAiErrorMessage = (error = null) =>
+      String(error?.message || "AI did not return data.");
+
+    const randomPastHistoryDates = (count = 5) => {
+      const today = new Date();
+      const end = new Date(today);
+      end.setDate(end.getDate() - 3);
+      const start = new Date(today);
+      start.setMonth(start.getMonth() - 2);
+      const startMs = start.getTime();
+      const endMs = end.getTime();
+      const dates = new Set();
+
+      while (dates.size < count && endMs > startMs) {
+        const ts = startMs + Math.random() * (endMs - startMs);
+        const date = new Date(ts);
+        date.setHours(12, 0, 0, 0);
+        dates.add(date.toISOString().slice(0, 10));
+      }
+
+      return Array.from(dates)
+        .sort()
+        .map((day) => `${day}T12:00:00.000Z`);
+    };
+
+    const buildHistoricalPrompt = (createdAt) => {
+      const date = new Date(createdAt);
+      const asOfDate = Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+      const investments = Array.isArray(state.portfolio?.investments) ? state.portfolio.investments : [];
+      const assetClasses = Array.isArray(state.portfolio?.assetClasses) ? state.portfolio.assetClasses : [];
+      const cashTotal = computeCashTotal(investments, assetClasses);
+      const currentHoldings = state.holdingRows.slice(0, 35).map((row) => ({
+        ticker: row.ticker,
+        shares: Number(row.shares.toFixed(6)),
+      }));
+
+      return `Create a historical sample Market Analysis entry for ${asOfDate}.
+
+Use Google Search before answering. Focus on news and Reddit/investor discussion that was relevant on or very near ${asOfDate}. If exact same-day information is limited, use the closest credible company news from the surrounding week and say the date context clearly.
+
+This is qualitative. Do not use math analysis, technical analysis, valuation ratios, charts, portfolio weights, or quant scores.
+
+For each current holding, score the company's forward-looking setup as it would have looked on ${asOfDate}, from 0 to 100 where 100 is best. Weight: company news, credibility of company claims versus hype/bragging, real product/business progress, Reddit/retail-investor view, and near-term market/sector setup around that date.
+
+Return only one raw JSON object. Do not wrap it in markdown fences. Do not add citations inside the JSON. Do not add prose before or after JSON. Cover every ticker in currentHoldings.
+Schema:
+{
+  "summary": ["max 4 bullets on the ${asOfDate} news/sentiment picture across these holdings"],
+  "stocks": [
+    {
+      "ticker": "AAPL",
+      "score": 0,
+      "good": ["1-3 bullets on credible positive news or real progress around ${asOfDate}"],
+      "watch": ["1-3 bullets on what needed verification after ${asOfDate}"],
+      "risk": ["1-3 bullets on hype/bragging risk, negative news, skeptical Reddit view, or near-term business/market risk around ${asOfDate}"]
+    }
+  ]
+}
+
+currentHoldings:
+${JSON.stringify(currentHoldings, null, 2)}
+
+availableCashUsd:
+${Number(cashTotal.toFixed(2))}
+`;
+    };
+
+    const buildAiErrorHistoryEntry = (createdAt, error = null) => {
+      const asOfDate = String(createdAt || "").slice(0, 10);
+      const errorCode = getAiErrorCode(error);
+      const errorMessage = getAiErrorMessage(error);
+
+      return normalizeAiAnalysisEntry({
+        id: `ai-error-${asOfDate}`,
+        createdAt,
+        model: error?.model || "",
+        source: "error",
+        summary: [
+          `AI did not return data for ${asOfDate}.`,
+          `Error code: ${errorCode}.`,
+          errorMessage,
+        ],
+        stocks: [],
+        prompt: buildHistoricalPrompt(createdAt),
+        holdings: getCurrentHoldingsForHistory(),
+      });
+    };
+
+    const replaceHistoryEntry = async (entryId, replacement = {}) => {
+      const nextHistory = state.aiHistory.map((entry) =>
+        entry.id === entryId ? normalizeAiAnalysisEntry({ ...entry, ...replacement, id: entry.id }) : entry
+      );
+      await persistAiHistory(nextHistory);
+    };
+
+    const seedSampleHistoryIfNeeded = async () => {
+      const apiKey = GEMINI_API_KEY.trim();
+      if (!state.holdingRows.length || state.sampleSeedInFlight) return;
+      if (state.sampleHistorySeeded) return;
+
+      const existingSamples = state.aiHistory.filter((entry) => entry.source === "sample").length;
+      if (existingSamples >= 5) {
+        try {
+          await markSampleHistorySeeded();
+        } catch (error) {
+          console.error("Failed to mark AI sample history as seeded", error);
+        }
+        return;
+      }
+      const needed = 5 - existingSamples;
+
+      state.sampleSeedInFlight = true;
+
+      try {
+        const hadHistory = state.aiHistory.length > 0;
+        const dates = randomPastHistoryDates(needed);
+        let latestEntry = null;
+        if (!apiKey) {
+          const missingKeyError = new Error("Gemini API key is not configured.");
+          missingKeyError.code = "CONFIG_NO_API_KEY";
+          const errorEntries = dates.map((createdAt) => buildAiErrorHistoryEntry(createdAt, missingKeyError));
+          state.aiHistory = mergeAiHistory(state.aiHistory, errorEntries);
+          await persistAiHistory(state.aiHistory);
+          await markSampleHistorySeeded();
+          if (!hadHistory && state.aiHistory.length) renderAnalysisEntry(state.aiHistory[0]);
+          return;
+        }
+
+        for (let index = 0; index < dates.length; index += 1) {
+          const createdAt = dates[index];
+          const prompt = buildHistoricalPrompt(createdAt);
+          try {
+            const response = await callGeminiWithFallback({ apiKey, prompt, quiet: true });
+            const parsed = await parseOrRepairAiJson({ apiKey, response, quiet: true });
+            const replacement = normalizeAiAnalysisEntry({
+              id: `sample-${createdAt.slice(0, 10)}`,
+              createdAt,
+              model: response?._model || "",
+              source: "sample",
+              summary: Array.isArray(parsed?.summary) ? parsed.summary : [],
+              stocks: Array.isArray(parsed?.stocks) ? parsed.stocks : [],
+              prompt,
+              holdings: getCurrentHoldingsForHistory(),
+            });
+            state.aiHistory = mergeAiHistory(state.aiHistory, [replacement]);
+            await persistAiHistory(state.aiHistory);
+            latestEntry = replacement;
+          } catch (error) {
+            console.error(`Failed to seed AI history for ${createdAt}`, error);
+            const errorEntry = buildAiErrorHistoryEntry(createdAt, error);
+            state.aiHistory = mergeAiHistory(state.aiHistory, [errorEntry]);
+            await persistAiHistory(state.aiHistory);
+            latestEntry = errorEntry;
+          }
+        }
+        await markSampleHistorySeeded();
+        if (!hadHistory && latestEntry) renderAnalysisEntry(latestEntry);
+      } catch (error) {
+        console.error("Failed to seed sample AI history", error);
+      } finally {
+        state.sampleSeedInFlight = false;
+        updateRunEnabled();
+      }
+    };
+
+    const updateRunEnabled = () => {
+      if (els.run) els.run.disabled = !state.prompt || !state.holdingRows.length;
+    };
+
+    const runAnalysis = async () => {
+      const apiKey = GEMINI_API_KEY.trim();
+      const prompt = (els.promptBox?.value || state.prompt || "").trim();
+      if (!apiKey) {
+        renderSummary(["Set GEMINI_API_KEY in market analysis.html before running Gemini."]);
+        return;
+      }
+      if (!prompt) return;
+
+      els.run.disabled = true;
+      els.run.textContent = "Analyzing...";
+      renderSummary(["Gemini is checking fundamentals, news, and market context."]);
+      renderCards([]);
+
+      try {
+        const response = await callGeminiWithFallback({ apiKey, prompt });
+        const parsed = await parseOrRepairAiJson({ apiKey, response });
+        const stocks = Array.isArray(parsed?.stocks) ? parsed.stocks : [];
+        renderSummary(Array.isArray(parsed?.summary) ? parsed.summary : []);
+        renderCards(stocks);
+        try {
+          await saveAiAnalysisEntry({ parsed, prompt, model: response?._model || "" });
+        } catch (saveError) {
+          console.error("Failed to save AI analysis history", saveError);
+        }
+      } catch (error) {
+        console.error("Gemini analysis failed", error);
+        renderSummary([
+          "AI did not return data.",
+          `Error code: ${getAiErrorCode(error)}.`,
+          getAiErrorMessage(error),
+        ]);
+        renderCards([]);
+      } finally {
+        els.run.textContent = "Run market analysis";
+        updateRunEnabled();
+      }
+    };
+
+    const loadInitialData = async () => {
+      state.profile = requireProfile();
+      if (!state.profile) return;
+      await loadHeader();
+
+      const cached = readPortfolioCache();
+      applyPortfolioState(cached);
+      loadAiAnalysisHistory();
+      renderCurrentState();
+      const hasCachedState =
+        hasPortfolioData(cached) ||
+        normalizeAiHistory(cached?.[AI_HISTORY_FIELD] || []).length ||
+        Boolean(cached?.[AI_HISTORY_SEEDED_FIELD]);
+      const userDoc = getUserDoc();
+
+      if (hasCachedState) {
+        if (!userDoc) {
+          seedSampleHistoryIfNeeded();
+          return;
+        }
+
+        refreshFromFirebase()
+          .catch((error) => {
+            console.error("Failed to refresh AI analysis data", error);
+          })
+          .finally(() => {
+            seedSampleHistoryIfNeeded();
+          });
+        return;
+      }
+
+      await refreshFromFirebase({ force: true });
+      seedSampleHistoryIfNeeded();
+    };
+
+    els.promptBox?.addEventListener("input", () => {
+      state.prompt = els.promptBox.value;
+      updateRunEnabled();
+    });
+    els.run?.addEventListener("click", runAnalysis);
+    els.historyList?.addEventListener("change", (event) => {
+      const select = event.target.closest("[data-history-select]");
+      if (!select) return;
+      const index = Number(select.value);
+      const entry = state.aiHistory[index];
+      if (!entry) return;
+      renderAnalysisEntry(entry);
+      if (entry.prompt && els.promptBox) {
+        els.promptBox.value = entry.prompt;
+        state.prompt = entry.prompt;
+        updateRunEnabled();
+      }
+      clearHistoryDeleteArm({ rerender: false });
+      renderHistory();
+    });
+    els.historyList?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-history-delete]");
+      if (!button || button.disabled) return;
+      const select = els.historyList?.querySelector("[data-history-select]");
+      if (!select) return;
+      const index = Number(select.value);
+      const entry = state.aiHistory[index];
+      if (!entry) return;
+      openDeleteModal(entry.id);
+    });
+
+    els.deleteModalClose?.addEventListener("click", closeDeleteModal);
+    els.deleteModalCancel?.addEventListener("click", closeDeleteModal);
+    els.deleteModal?.addEventListener("click", (event) => {
+      if (event.target === els.deleteModal) closeDeleteModal();
+    });
+    els.deleteModalConfirm?.addEventListener("click", () => {
+      deleteAiAnalysisEntry(state.pendingDeleteHistoryId).catch((error) => {
+        console.error("Failed to delete AI analysis history", error);
+      });
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && els.deleteModal && !els.deleteModal.classList.contains("hidden")) {
+        closeDeleteModal();
+      }
+    });
+
+    loadInitialData().catch((error) => {
+      console.error("Market Analysis initialization failed", error);
+      renderSummary([error?.message || "Could not initialize page."]);
+      renderCards([]);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quant Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="header.css?v=9" />
+  <style>
+    :root {
+      --page-bg: #f6f8fb;
+      --panel-bg: #ffffff;
+      --glass-card: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --panel-border: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0f6fff;
+      --gain: #15803d;
+      --loss: #b91c1c;
+      --ease: cubic-bezier(0.25, 1, 0.5, 1);
+      --shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: var(--page-bg);
+      padding-bottom: 4rem;
+    }
+
+    .page-shell {
+      width: min(1180px, 80vw);
+      margin: 1.5rem auto 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    h1, h2, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 0.35rem;
+      font-size: 1.05rem;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      letter-spacing: 0;
+    }
+
+    .muted {
+      margin-bottom: 0;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .analytics-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .analytics-card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .analytics-card h2 {
+      margin: 0;
+    }
+
+    .analytics-table-wrap {
+      position: relative;
+      max-height: 560px;
+      overflow: auto;
+      margin: 0 -0.1rem;
+      padding-bottom: 0.15rem;
+    }
+
+    .analytics-table {
+      --analytics-table-bg: rgb(251, 251, 252);
+      width: 100%;
+      min-width: 860px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--analytics-table-bg);
+    }
+
+    .analytics-table th,
+    .analytics-table td {
+      padding: 0.85rem 0.65rem;
+      border-bottom: 1px solid rgba(15,23,42,0.08);
+      text-align: left;
+      white-space: nowrap;
+      vertical-align: middle;
+      background: var(--analytics-table-bg);
+    }
+
+    .analytics-table th {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(15,23,42,0.55);
+    }
+
+    .analytics-table td {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .analytics-table th:first-child,
+    .analytics-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background-clip: padding-box;
+      font-weight: 700;
+      box-shadow: 1px 0 0 rgba(15,23,42,0.08);
+    }
+
+    .analytics-table th:first-child {
+      z-index: 5;
+    }
+
+    .regression-table th:first-child,
+    .regression-table td:first-child {
+      box-shadow: none;
+    }
+
+    .stock-score-table th:first-child,
+    .stock-score-table td:first-child {
+      box-shadow: none;
+    }
+
+    .analytics-table td.num,
+    .analytics-table th.num {
+      text-align: right;
+    }
+
+    .analytics-table tbody tr:last-child td,
+    .analytics-table tfoot tr:last-child td {
+      border-bottom: none;
+    }
+
+    .analytics-table tfoot td {
+      font-weight: 800;
+    }
+
+    .analytics-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem 1rem;
+    }
+
+    .stock-score-table {
+      min-width: 760px;
+    }
+
+    .positive {
+      color: var(--gain);
+    }
+
+    .negative {
+      color: var(--loss);
+    }
+
+    .analytics-table td.positive {
+      color: var(--gain);
+      font-weight: 700;
+    }
+
+    .analytics-table td.negative {
+      color: var(--loss);
+      font-weight: 700;
+    }
+
+    .stack-card {
+      background: var(--glass-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 1.15rem;
+      position: relative;
+      display: block;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      gap: 1rem;
+    }
+
+    .toolbar h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .drill-card .toolbar {
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .class-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .class-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.88)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.25 4.5 6 8.25 9.75 4.5' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat, no-repeat;
+      background-position: 0 0, right 0.72rem center;
+      background-size: auto, 0.68rem;
+      box-shadow: none;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
+      min-width: 82px;
+      max-width: 180px;
+      padding: 0.48rem 1.95rem 0.48rem 0.78rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+
+    .class-select:hover {
+      border-color: rgba(15, 23, 42, 0.12);
+      background-color: rgba(255,255,255,0.96);
+    }
+
+    .class-select:focus {
+      outline: none;
+      border-color: rgba(0, 113, 227, 0.2);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.08);
+    }
+
+    .class-select--asset {
+      min-width: 124px;
+    }
+
+    .class-select--compact {
+      min-width: 68px;
+    }
+
+    .stack-chart-container {
+      position: relative;
+      height: 300px;
+      width: 100%;
+      touch-action: pan-y;
+    }
+
+    .stock-chart-container {
+      height: 420px;
+    }
+
+    .class-rankings {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+      width: max-content;
+    }
+
+    .class-ranking-badge {
+      position: absolute;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.24rem;
+      min-height: 17px;
+      padding: 0.1rem 0.34rem;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: none;
+      font-variant-numeric: tabular-nums;
+      transition:
+        transform 220ms var(--ease),
+        opacity 180ms var(--ease),
+        background-color 180ms var(--ease),
+        border-color 180ms var(--ease);
+      will-change: transform, opacity;
+    }
+
+    .class-ranking-ticker {
+      text-transform: uppercase;
+    }
+
+    .class-ranking-value {
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .drill-empty {
+      padding: 1rem 0.5rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        width: 90vw;
+        margin-top: 1rem;
+      }
+
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body data-page="quant-valuation">
+  <div data-header-placeholder></div>
+
+  <main class="page-shell">
+    <section class="stack-card analytics-card drill-card">
+      <div class="toolbar">
+        <div>
+          <h3>Monthly Beta Graph</h3>
+        </div>
+        <div class="class-controls">
+          <select class="class-select class-select--asset" data-beta-factor aria-label="Beta factor filter">
+            <option value="all" selected>All Betas</option>
+          </select>
+          <select class="class-select class-select--compact" data-beta-range aria-label="Time range">
+            <option value="6">6M</option>
+            <option value="12" selected>1Y</option>
+            <option value="all">ALL</option>
+          </select>
+        </div>
+      </div>
+      <div class="stack-chart-container">
+        <canvas id="betaGraph"></canvas>
+        <div class="class-rankings" data-beta-rankings hidden></div>
+      </div>
+      <div class="drill-empty" data-beta-empty hidden>No beta rows to show.</div>
+    </section>
+
+    <section class="stack-card analytics-card drill-card">
+      <div class="toolbar">
+        <div>
+          <h3>Current Holding Stock Ranking</h3>
+        </div>
+      </div>
+      <div class="stack-chart-container stock-chart-container" data-stock-chart-wrap>
+        <canvas id="stockRankingGraph"></canvas>
+      </div>
+      <div class="drill-empty" data-stock-empty hidden>No stock ranking data yet.</div>
+      <div class="analytics-table-wrap">
+        <table class="analytics-table stock-score-table">
+          <thead data-stock-head></thead>
+          <tbody data-stock-body></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="stack-card analytics-card">
+      <div class="analytics-card__header">
+        <h2>Monthly Cross-Section Regression Output</h2>
+      </div>
+      <div class="analytics-table-wrap">
+        <table class="analytics-table regression-table">
+          <thead data-head></thead>
+          <tbody data-body>
+            <tr><td>Loading...</td></tr>
+          </tbody>
+          <tfoot data-foot></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+    import { getPortfolioCacheKey, getUserId, isDemoProfile, loadHeader, requireProfile } from "./app-shell.js?v=4";
+    import { getUserDocRef } from "./firebase-core.js";
+    import {
+      FACTORS,
+      STOCK_UNIVERSE,
+      runQuantAnalysis,
+    } from "./quant-analysis.mjs?v=7";
+
+    const DATA_URL = "./data/quant-analysis.json?v=7";
+    const FIRESTORE_TIMEOUT_MS = 5000;
+
+    const els = {
+      head: document.querySelector("[data-head]"),
+      body: document.querySelector("[data-body]"),
+      foot: document.querySelector("[data-foot]"),
+      betaCanvas: document.getElementById("betaGraph"),
+      betaFactor: document.querySelector("[data-beta-factor]"),
+      betaRange: document.querySelector("[data-beta-range]"),
+      betaRankings: document.querySelector("[data-beta-rankings]"),
+      betaEmpty: document.querySelector("[data-beta-empty]"),
+      stockCanvas: document.getElementById("stockRankingGraph"),
+      stockChartWrap: document.querySelector("[data-stock-chart-wrap]"),
+      stockEmpty: document.querySelector("[data-stock-empty]"),
+      stockHead: document.querySelector("[data-stock-head]"),
+      stockBody: document.querySelector("[data-stock-body]"),
+    };
+
+    let currentAnalysis = null;
+    let betaChart = null;
+    let stockChart = null;
+    let betaHoverIndex = null;
+    const BETA_COLORS = ["#0071e3", "#34c759", "#ff9500", "#bf5af2", "#ff3b30", "#64d2ff"];
+
+    const formatNumber = (value, digits = 4) =>
+      Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : "-";
+
+    const formatAbsoluteNumber = (value, digits = 4) => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.abs(parsed).toFixed(digits) : "-";
+    };
+
+    const averageNumber = (values = []) => {
+      const clean = values.map(Number).filter(Number.isFinite);
+      return clean.length ? clean.reduce((sum, value) => sum + value, 0) / clean.length : null;
+    };
+
+    const signedClass = (value) => {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed) || Math.abs(parsed) < 1e-12) return "";
+      return parsed > 0 ? "positive" : "negative";
+    };
+
+    const formatBetaWithT = (beta, tStat) =>
+      `${formatNumber(beta)} (${formatAbsoluteNumber(tStat, 2)})`;
+
+    const setStatus = (message) => {
+      if (message) console.info(`[Quant Analysis] ${message}`);
+    };
+
+    const cell = (tag, text, className = "") => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = text;
+      return node;
+    };
+
+    const setTableMessage = (message) => {
+      if (!els.body) return;
+      els.head?.replaceChildren();
+      els.foot?.replaceChildren();
+      const row = document.createElement("tr");
+      const empty = cell("td", message);
+      empty.colSpan = 1 + FACTORS.length + 1;
+      empty.className = "analytics-empty";
+      row.append(empty);
+      els.body.replaceChildren(row);
+    };
+
+    const promiseWithTimeout = (promise, timeoutMs = FIRESTORE_TIMEOUT_MS) =>
+      new Promise((resolve, reject) => {
+        const timeoutId = window.setTimeout(() => {
+          reject(new Error(`Timed out after ${timeoutMs}ms`));
+        }, timeoutMs);
+        Promise.resolve(promise)
+          .then((value) => {
+            window.clearTimeout(timeoutId);
+            resolve(value);
+          })
+          .catch((error) => {
+            window.clearTimeout(timeoutId);
+            reject(error);
+          });
+      });
+
+    const getPreviousMonthKey = (today = new Date()) => {
+      const previousMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      const year = previousMonth.getFullYear();
+      const month = String(previousMonth.getMonth() + 1).padStart(2, "0");
+      return `${year}-${month}`;
+    };
+
+    const getAnalysisMonth = (analysis = {}) => {
+      const rows = Array.isArray(analysis?.rows) ? analysis.rows : [];
+      return (
+        analysis?.summary?.endMonth ||
+        analysis?.summary?.rankingMonth ||
+        analysis?.stockRanking?.rankingMonth ||
+        rows.at(-1)?.month ||
+        ""
+      );
+    };
+
+    const analysisCoversMonth = (analysis, monthKey) => getAnalysisMonth(analysis) === monthKey;
+
+    const getUserDoc = () => {
+      const profile = requireProfile();
+      if (!profile || isDemoProfile(profile)) return null;
+      return getUserDocRef(getUserId());
+    };
+
+    const getSavedQuantAnalysis = async (monthKey, userDoc = getUserDoc()) => {
+      if (!userDoc) return null;
+      const snap = await promiseWithTimeout(getDoc(userDoc));
+      if (!snap.exists()) return null;
+      const quantAnalysis = snap.data()?.quantAnalysis || {};
+      const candidates = [
+        quantAnalysis?.models?.[monthKey],
+        quantAnalysis?.analysis,
+        quantAnalysis?.current,
+      ];
+      return candidates.find((analysis) => analysisCoversMonth(analysis, monthKey)) || null;
+    };
+
+    const saveQuantAnalysis = async (analysis, monthKey, userDoc = getUserDoc()) => {
+      if (!userDoc) return false;
+      await promiseWithTimeout(setDoc(userDoc, {
+        quantAnalysis: {
+          modelMonth: monthKey,
+          analysis,
+          updatedAt: new Date().toISOString(),
+        },
+      }, { merge: true }));
+      return true;
+    };
+
+    const populateBetaFactorOptions = () => {
+      if (!els.betaFactor || els.betaFactor.dataset.ready === "true") return;
+      FACTORS.forEach((factor) => {
+        const option = document.createElement("option");
+        option.value = factor.key;
+        option.textContent = `${factor.beta} ${factor.label}`;
+        els.betaFactor.append(option);
+      });
+      els.betaFactor.dataset.ready = "true";
+    };
+
+    const getGraphRows = () => {
+      const rows = Array.isArray(currentAnalysis?.rows) ? currentAnalysis.rows : [];
+      const range = els.betaRange?.value || "12";
+      if (range === "all") return rows;
+      const count = Number(range);
+      return Number.isFinite(count) && count > 0 ? rows.slice(-count) : rows.slice(-12);
+    };
+
+    const getVisibleFactors = () => {
+      const selected = els.betaFactor?.value || "all";
+      if (selected === "all") return FACTORS;
+      return FACTORS.filter((factor) => factor.key === selected);
+    };
+
+    const getStockRankingRows = () => {
+      return getHoldingStockScores();
+    };
+
+    const normalizeHoldingSymbol = (value = "") =>
+      String(value).trim().toUpperCase().replace(/\./g, "-");
+
+    const addHoldingSymbolAlias = (symbols, symbol) => {
+      if (!symbol) return;
+      symbols.add(symbol);
+      if (symbol === "GOOG") symbols.add("GOOGL");
+      if (symbol === "GOOGL") symbols.add("GOOG");
+    };
+
+    const getCurrentHoldingSymbols = () => {
+      let payload = null;
+      try {
+        payload = JSON.parse(localStorage.getItem(getPortfolioCacheKey()) || "{}");
+      } catch {
+        payload = null;
+      }
+      const classes = new Map((payload?.assetClasses || []).map((item) => [item.id, item]));
+      const symbols = new Set();
+      (payload?.investments || []).forEach((investment) => {
+        const shares = Number(investment?.shares);
+        if (!Number.isFinite(shares) || shares <= 0) return;
+        const assetClass = classes.get(investment?.assetClassId);
+        const className = String(assetClass?.name || "").toLowerCase();
+        if (!className.includes("stock")) return;
+        const symbol = normalizeHoldingSymbol(investment?.ticker || investment?.symbol || investment?.name || "");
+        addHoldingSymbolAlias(symbols, symbol);
+      });
+      return symbols;
+    };
+
+    const getHoldingStockScores = () => {
+      const rows = Array.isArray(currentAnalysis?.stockRanking?.rows) ? currentAnalysis.stockRanking.rows : [];
+      const holdingSymbols = getCurrentHoldingSymbols();
+      if (!holdingSymbols.size || !rows.length) return [];
+      const scores = rows.map((row) => Number(row.score)).filter(Number.isFinite);
+      const min = Math.min(...scores);
+      const max = Math.max(...scores);
+      const span = max - min;
+      return rows
+        .filter((row) => holdingSymbols.has(normalizeHoldingSymbol(row.symbol)))
+        .map((row) => {
+          const rawScore = Number(row.score);
+          const pointScore = span > 1e-12 ? ((rawScore - min) / span) * 100 : 50;
+          const pointImpacts = {};
+          FACTORS.forEach((factor) => {
+            const contribution = Number(row.contributions?.[factor.key]);
+            pointImpacts[factor.key] = span > 1e-12 && Number.isFinite(contribution)
+              ? (contribution / span) * 100
+              : 0;
+          });
+          return { ...row, rawScore, pointScore, pointImpacts };
+        })
+        .sort((a, b) => b.pointScore - a.pointScore || a.symbol.localeCompare(b.symbol))
+        .map((row, idx) => ({ ...row, holdingRank: idx + 1 }));
+    };
+
+    const getGraphYRange = (datasets = []) => {
+      const values = datasets.flatMap((dataset) => dataset.data).filter(Number.isFinite);
+      if (!values.length) return { min: -0.01, max: 0.01 };
+      let min = Math.min(...values);
+      let max = Math.max(...values);
+      if (min === max) {
+        const bump = Math.max(Math.abs(min), 0.01);
+        min -= bump;
+        max += bump;
+      } else {
+        const pad = (max - min) * 0.08;
+        min -= pad;
+        max += pad;
+      }
+      return { min: Math.min(min, 0), max: Math.max(max, 0) };
+    };
+
+    const renderBetaRankings = () => {
+      const container = els.betaRankings;
+      const chartArea = betaChart?.chartArea;
+      const labels = betaChart?.data?.labels || [];
+      const datasets = betaChart?.data?.datasets || [];
+      if (!container || !chartArea || !labels.length || !datasets.length) {
+        if (container) {
+          container.hidden = true;
+          container.innerHTML = "";
+        }
+        return;
+      }
+
+      const index = Number.isInteger(betaHoverIndex) && betaHoverIndex >= 0 && betaHoverIndex < labels.length
+        ? betaHoverIndex
+        : labels.length - 1;
+      const items = datasets
+        .map((dataset) => ({
+          key: dataset.label,
+          label: dataset.label,
+          value: Number(dataset.data?.[index]),
+          color: dataset.borderColor || "#0071e3",
+        }))
+        .filter((item) => Number.isFinite(item.value))
+        .sort((a, b) => b.value - a.value);
+
+      if (!items.length) {
+        container.hidden = true;
+        container.innerHTML = "";
+        return;
+      }
+
+      const offsetX = 8;
+      const offsetY = 6;
+      const availableHeight = Math.max(0, chartArea.bottom - chartArea.top - (offsetY * 2));
+      const existing = new Map(
+        Array.from(container.querySelectorAll(".class-ranking-badge")).map((badge) => [badge.dataset.rankKey || "", badge])
+      );
+      container.style.left = `${chartArea.left + offsetX}px`;
+      container.style.top = `${chartArea.top + offsetY}px`;
+      container.style.height = `${availableHeight}px`;
+
+      const badges = [];
+      items.forEach((item) => {
+        let badge = existing.get(item.key);
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "class-ranking-badge";
+          badge.dataset.rankKey = item.key;
+          badge.style.opacity = "0";
+          const name = document.createElement("span");
+          name.className = "class-ranking-ticker";
+          const value = document.createElement("span");
+          value.className = "class-ranking-value";
+          badge.append(name, value);
+          container.appendChild(badge);
+          requestAnimationFrame(() => { badge.style.opacity = "1"; });
+        } else {
+          existing.delete(item.key);
+        }
+        badge.querySelector(".class-ranking-ticker").textContent = item.label;
+        badge.querySelector(".class-ranking-value").textContent = formatNumber(item.value);
+        badge.style.background = item.color;
+        badge.style.borderColor = item.color;
+        badge.style.opacity = "1";
+        badges.push(badge);
+      });
+
+      const badgeHeight = Math.max(17, ...badges.map((badge) => Math.ceil(badge.getBoundingClientRect().height || badge.offsetHeight || 0)));
+      const maxTravel = Math.max(availableHeight - badgeHeight, 0);
+      badges.forEach((badge, index) => {
+        const y = badges.length <= 1 ? maxTravel / 2 : (maxTravel * index) / (badges.length - 1);
+        badge.style.transform = `translate3d(0, ${Math.round(y)}px, 0)`;
+      });
+
+      existing.forEach((badge) => {
+        badge.style.opacity = "0";
+        window.setTimeout(() => {
+          if (badge.parentElement === container && badge.style.opacity === "0") badge.remove();
+        }, 190);
+      });
+      container.hidden = false;
+    };
+
+    const syncBetaHover = (activeElements = []) => {
+      if (!Array.isArray(activeElements) || !activeElements.length) betaHoverIndex = null;
+      else betaHoverIndex = Number(activeElements[0]?.index);
+      renderBetaRankings();
+    };
+
+    const renderBetaGraph = () => {
+      if (!els.betaCanvas || !window.Chart) return;
+      const rows = getGraphRows();
+      const factors = getVisibleFactors();
+      const empty = !rows.length || !factors.length;
+      if (els.betaEmpty) els.betaEmpty.hidden = !empty;
+      if (empty) {
+        if (betaChart) {
+          betaChart.destroy();
+          betaChart = null;
+        }
+        if (els.betaRankings) {
+          els.betaRankings.hidden = true;
+          els.betaRankings.innerHTML = "";
+        }
+        return;
+      }
+
+      const labels = rows.map((row) => row.month);
+      const datasets = factors.map((factor, idx) => {
+        const factorIndex = FACTORS.findIndex((item) => item.key === factor.key);
+        const color = BETA_COLORS[(factorIndex >= 0 ? factorIndex : idx) % BETA_COLORS.length];
+        const betaName = `B${factorIndex + 1} ${factor.label.toUpperCase()}`;
+        const data = rows.map((row) => {
+          const value = Number(row.betas?.[factor.key]);
+          return Number.isFinite(value) ? value : null;
+        });
+        return {
+          label: betaName,
+          data,
+          borderColor: color,
+          backgroundColor: color,
+          borderWidth: 2,
+          tension: 0.28,
+          pointRadius: 0,
+          pointHoverRadius: 3,
+          spanGaps: true,
+        };
+      });
+      const range = getGraphYRange(datasets);
+      const options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", axis: "x", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+        },
+        onHover: (_event, activeElements) => syncBetaHover(activeElements),
+        scales: {
+          x: {
+            grid: { display: false, drawTicks: true, tickLength: window.innerWidth <= 760 ? 4 : 6 },
+            ticks: {
+              maxRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: window.innerWidth <= 760 ? 3 : 5,
+              color: "rgba(100,116,139,0.85)",
+              font: { size: window.innerWidth <= 760 ? 10 : 11 },
+            },
+            border: { display: true, color: "rgba(100,116,139,0.8)", width: 1.5 },
+          },
+          y: {
+            display: false,
+            min: range.min,
+            max: range.max,
+            grid: { display: false, drawTicks: false },
+            border: { display: false },
+            ticks: { display: false, callback: () => "" },
+          },
+        },
+      };
+
+      if (!betaChart) {
+        betaChart = new Chart(els.betaCanvas.getContext("2d"), {
+          type: "line",
+          data: { labels, datasets },
+          options,
+        });
+      } else {
+        betaChart.data.labels = labels;
+        betaChart.data.datasets = datasets;
+        betaChart.options = options;
+        betaChart.update();
+      }
+
+      if (!els.betaCanvas.dataset.hoverBound) {
+        const syncFromEvent = (event) => {
+          if (!betaChart) return;
+          const activeElements = betaChart.getElementsAtEventForMode(
+            event,
+            "index",
+            { axis: "x", intersect: false },
+            false
+          );
+          syncBetaHover(activeElements);
+        };
+        els.betaCanvas.addEventListener("mouseleave", () => syncBetaHover([]));
+        els.betaCanvas.addEventListener("touchstart", syncFromEvent, { passive: true });
+        els.betaCanvas.addEventListener("touchmove", syncFromEvent, { passive: true });
+        els.betaCanvas.addEventListener("touchend", () => syncBetaHover([]), { passive: true });
+        els.betaCanvas.dataset.hoverBound = "true";
+      }
+      requestAnimationFrame(renderBetaRankings);
+    };
+
+    const renderStockRankingChart = () => {
+      if (!els.stockCanvas || !window.Chart) return;
+      const rows = getStockRankingRows();
+      const empty = !rows.length;
+      if (els.stockEmpty) els.stockEmpty.hidden = !empty;
+      if (empty) {
+        if (stockChart) {
+          stockChart.destroy();
+          stockChart = null;
+        }
+        return;
+      }
+
+      if (els.stockChartWrap) {
+        els.stockChartWrap.style.height = `${Math.max(320, rows.length * 22 + 90)}px`;
+      }
+
+      const labels = rows.map((row) => `${row.holdingRank}. ${row.symbol}`);
+      const data = rows.map((row) => Number(row.pointScore));
+      const colors = data.map((value) => value >= 50 ? "rgba(21,128,61,0.82)" : "rgba(185,28,28,0.82)");
+      const borderColors = data.map((value) => value >= 50 ? "#15803d" : "#b91c1c");
+      const options = {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "nearest", axis: "y", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: false },
+        },
+        scales: {
+          x: {
+            grid: { color: "rgba(15,23,42,0.06)", drawTicks: false },
+            ticks: {
+              color: "rgba(100,116,139,0.85)",
+              font: { size: window.innerWidth <= 760 ? 10 : 11 },
+              callback: (value) => formatNumber(value, 0),
+            },
+            min: 0,
+            max: 100,
+            border: { display: false },
+          },
+          y: {
+            grid: { display: false },
+            ticks: {
+              color: "rgba(15,23,42,0.72)",
+              font: { size: window.innerWidth <= 760 ? 10 : 11, weight: 700 },
+            },
+            border: { display: false },
+          },
+        },
+      };
+
+      const datasets = [{
+        label: "Factor Score",
+        data,
+        backgroundColor: colors,
+        borderColor: borderColors,
+        borderWidth: 1,
+        borderRadius: 6,
+        barPercentage: 0.72,
+        categoryPercentage: 0.78,
+      }];
+
+      if (!stockChart) {
+        stockChart = new Chart(els.stockCanvas.getContext("2d"), {
+          type: "bar",
+          data: { labels, datasets },
+          options,
+        });
+      } else {
+        stockChart.data.labels = labels;
+        stockChart.data.datasets = datasets;
+        stockChart.options = options;
+        stockChart.update();
+      }
+    };
+
+    const renderStockScoreTable = () => {
+      if (!els.stockHead || !els.stockBody) return;
+      const rows = getStockRankingRows();
+      const headerRow = document.createElement("tr");
+      headerRow.append(cell("th", "Rank"));
+      headerRow.append(cell("th", "Holding"));
+      headerRow.append(cell("th", "Score / 100", "num"));
+      FACTORS.forEach((factor) => headerRow.append(cell("th", `${factor.label} impact`, "num")));
+      els.stockHead.replaceChildren(headerRow);
+
+      els.stockBody.innerHTML = "";
+      if (!rows.length) {
+        const row = document.createElement("tr");
+        const empty = cell("td", "No current stock holdings matched the factor ranking data.");
+        empty.colSpan = 3 + FACTORS.length;
+        empty.className = "analytics-empty";
+        row.append(empty);
+        els.stockBody.append(row);
+        return;
+      }
+
+      rows.forEach((item) => {
+        const row = document.createElement("tr");
+        row.append(cell("td", item.holdingRank));
+        row.append(cell("td", item.symbol));
+        row.append(cell("td", formatNumber(item.pointScore, 1), `num ${item.pointScore >= 50 ? "positive" : "negative"}`));
+        FACTORS.forEach((factor) => {
+          const impact = item.pointImpacts?.[factor.key];
+          const z = item.zFactors?.[factor.key];
+          row.append(cell("td", `${formatNumber(impact, 1)} pts / z ${formatNumber(z, 2)}`, `num ${signedClass(impact)}`));
+        });
+        els.stockBody.append(row);
+      });
+    };
+
+    const renderAnalysis = (analysis) => {
+      currentAnalysis = analysis;
+      const rows = Array.isArray(analysis?.rows) ? analysis.rows : [];
+      const summary = analysis?.summary || {};
+
+      const headerRow = document.createElement("tr");
+      headerRow.append(cell("th", "Month"));
+      FACTORS.forEach((factor) => headerRow.append(cell("th", `${factor.beta} ${factor.label} β (|t|)`, "num")));
+      headerRow.append(cell("th", "Average beta", "num"));
+      els.head.replaceChildren(headerRow);
+
+      els.body.innerHTML = "";
+      if (!rows.length) {
+        const row = document.createElement("tr");
+        const empty = cell("td", "No usable monthly cross-section regression rows. Run the build script or live analysis after data is available.");
+        empty.colSpan = 1 + FACTORS.length + 1;
+        empty.className = "analytics-empty";
+        row.append(empty);
+        els.body.append(row);
+      } else {
+        rows.forEach((item) => {
+          const row = document.createElement("tr");
+          row.append(cell("td", item.month));
+          FACTORS.forEach((factor) => {
+            row.append(cell(
+              "td",
+              formatBetaWithT(item.betas?.[factor.key], item.tStats?.[factor.key]),
+              `num ${signedClass(item.betas?.[factor.key])}`
+            ));
+          });
+          row.append(cell("td", formatNumber(item.averageBeta), `num ${signedClass(item.averageBeta)}`));
+          els.body.append(row);
+        });
+      }
+
+      els.foot.innerHTML = "";
+      const averageRow = document.createElement("tr");
+      averageRow.append(cell("td", "Average"));
+      FACTORS.forEach((factor) => {
+        const averageBeta = summary.averageBetas?.[factor.key];
+        const averageT = averageNumber(rows.map((row) => Math.abs(Number(row.tStats?.[factor.key]))));
+        averageRow.append(cell("td", formatBetaWithT(averageBeta, averageT), `num ${signedClass(averageBeta)}`));
+      });
+      const averageBeta = averageNumber(rows.map((row) => row.averageBeta));
+      averageRow.append(cell("td", formatNumber(averageBeta), `num ${signedClass(averageBeta)}`));
+      els.foot.append(averageRow);
+      renderBetaGraph();
+      renderStockRankingChart();
+      renderStockScoreTable();
+    };
+
+    const loadStaticAnalysis = async () => {
+      try {
+        const res = await fetch(DATA_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Static data not found: ${res.status}`);
+        const analysis = await res.json();
+        renderAnalysis(analysis);
+        setStatus("Loaded static quant-analysis.json.");
+      } catch (error) {
+        console.warn("Static quant analysis load failed", error);
+        renderAnalysis({ rows: [], universe: STOCK_UNIVERSE, summary: {} });
+        setStatus("Static JSON is missing. Run Live in the browser or run node scripts/build-quant-analysis.mjs before deploy.");
+      }
+    };
+
+    const ensurePreviousMonthAnalysis = async () => {
+      const targetMonth = getPreviousMonthKey();
+      const userDoc = getUserDoc();
+      if (!userDoc) {
+        await loadStaticAnalysis();
+        return;
+      }
+
+      setTableMessage(`Checking saved quant model for ${targetMonth}...`);
+      try {
+        const savedAnalysis = await getSavedQuantAnalysis(targetMonth, userDoc);
+        if (savedAnalysis) {
+          renderAnalysis(savedAnalysis);
+          setStatus(`Loaded saved quant model for ${targetMonth}.`);
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to read saved quant model from Firestore", error);
+        await loadStaticAnalysis();
+        return;
+      }
+
+      setTableMessage(`Running quant model for ${targetMonth}...`);
+      setStatus(`No saved quant model for ${targetMonth}. Running live analysis.`);
+      try {
+        const analysis = await runQuantAnalysis({
+          onProgress: ({ completed, total }) => {
+            setTableMessage(`Running quant model for ${targetMonth} (${completed}/${total})...`);
+          },
+        });
+        renderAnalysis(analysis);
+        if (analysisCoversMonth(analysis, targetMonth)) {
+          try {
+            await saveQuantAnalysis(analysis, targetMonth, userDoc);
+            setStatus(`Saved quant model for ${targetMonth} to Firebase.`);
+          } catch (error) {
+            console.error("Failed to save quant model to Firestore", error);
+            setStatus(`Live quant model for ${targetMonth} is shown but was not saved to Firebase.`);
+          }
+        } else {
+          console.warn(`Live analysis ended at ${getAnalysisMonth(analysis) || "unknown"}, not ${targetMonth}.`);
+          setStatus("Live analysis completed but did not produce the previous-month model.");
+        }
+      } catch (error) {
+        console.error("Live quant analysis failed", error);
+        setStatus(error?.message || "Live analysis failed.");
+        await loadStaticAnalysis();
+      }
+    };
+
+    const init = async () => {
+      if (!requireProfile("login.html")) return;
+      try {
+        await loadHeader();
+      } catch (error) {
+        console.error("Failed to load header", error);
+      }
+      populateBetaFactorOptions();
+      els.betaFactor?.addEventListener("change", renderBetaGraph);
+      els.betaRange?.addEventListener("change", renderBetaGraph);
+      window.addEventListener("resize", () => {
+        if (betaChart) renderBetaGraph();
+        if (stockChart) renderStockRankingChart();
+      });
+      await ensurePreviousMonthAnalysis();
+    };
+
+    init().catch((error) => {
+      console.error("Quant analysis init failed", error);
+      setTableMessage("Could not initialize quant analysis.");
+    });
+  </script>
+</body>
+</html>

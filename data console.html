@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Data Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="header.css?v=9" />
+  <style>
+    /* Glass look to match other pages */
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.6);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-highlight: rgba(255, 255, 255, 0.4);
+      --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.08);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #007aff;
+      --danger: #ef4444;
+      --border-subtle: rgba(15,23,42,0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 4rem;
+    }
+
+    .page-shell {
+      width: 85vw;
+      margin: 1.75rem auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 1.25rem;
+      box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-highlight);
+      padding: 1.75rem;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: var(--text-main);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      margin: 0 0 1rem;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.35rem 0.85rem;
+      background: rgba(0,122,255,0.12);
+      color: #0b2545;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.01em;
+      margin-bottom: 1rem;
+      box-shadow: inset 0 0 0 1px rgba(0,122,255,0.15);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      width: 100%;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+      padding: 0.8rem 0.95rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      border-color: rgba(0,0,0,0.12);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #0063d6; box-shadow: 0 6px 14px rgba(0,0,0,0.12); }
+
+    .btn-danger { border-color: transparent; background: rgba(239,68,68,0.1); color: #b91c1c; }
+    .btn-danger:hover { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.3); }
+
+    .btn-ghost { background: rgba(255,255,255,0.9); }
+
+    .hidden { display:none !important; }
+
+    .card hr {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 1.5rem 0;
+    }
+
+    .status {
+      font-family: "SF Mono", "Monaco", "Inconsolata", "Fira Mono", monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 1rem;
+      border-radius: 0.9rem;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background-color: #10b981;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .helper {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.75rem;
+      font-style: italic;
+    }
+
+    .import-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .import-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .import-text {
+      width: 100%;
+      min-height: 260px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      padding: 1rem;
+      font: 0.82rem/1.5 "SF Mono", "Monaco", "Inconsolata", "Fira Mono", monospace;
+      color: var(--text-main);
+      background: rgba(255,255,255,0.92);
+      resize: vertical;
+    }
+
+    .import-text:focus {
+      outline: none;
+      border-color: rgba(0,122,255,0.3);
+      box-shadow: 0 0 0 3px rgba(0,122,255,0.12);
+    }
+
+    .price-history-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .price-history-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .price-history-card__copy h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .price-history-card__copy .muted {
+      margin: 0.3rem 0 0;
+    }
+
+    .price-history-card__head .btn {
+      width: auto;
+    }
+
+    .price-history-panel[hidden] {
+      display: none;
+    }
+
+    .price-history-frame {
+      display: block;
+      width: 100%;
+      min-height: 680px;
+      border: none;
+      background: transparent;
+    }
+  </style>
+</head>
+<body data-page="data-console">
+  <div data-header-placeholder></div>
+
+  <main class="page-shell">
+    <section class="card">
+      <h1>Data Console</h1>
+      <p class="muted">Load curated sample data or clear your portfolio data.</p>
+      <div class="pill" data-counts>Loading…</div>
+      
+      <div class="actions">
+        <button class="btn btn-accent" type="button" data-sample>Load Sample Data</button>
+        <button class="btn" type="button" data-export-excel>Download Excel</button>
+        <button class="btn btn-danger" type="button" data-clear>Clear All Data</button>
+      </div>
+      <div class="import-stack">
+        <label class="import-label" for="portfolioImport">Sample Data Text</label>
+        <textarea class="import-text" id="portfolioImport" data-import-input spellcheck="false"></textarea>
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" data-import>Import Text Data</button>
+        </div>
+        <div class="helper">Load Sample Data uses the text shown here. You can edit it first, then load or import it.</div>
+      </div>
+      <hr />
+      
+      <div class="status" data-status>System ready. Waiting for input...</div>
+    </section>
+
+    <section class="card price-history-card">
+      <div class="price-history-card__head">
+        <div class="price-history-card__copy">
+          <h2>Price History</h2>
+          <p class="muted">Open the daily close table from inside Data Console.</p>
+        </div>
+        <button class="btn btn-ghost" type="button" data-price-history-toggle aria-expanded="false" aria-controls="priceHistoryPanel">Show Price History</button>
+      </div>
+      <div class="price-history-panel" id="priceHistoryPanel" data-price-history-panel hidden>
+        <iframe class="price-history-frame" data-price-history-frame title="Price History"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+    import { getPortfolioCacheKey, isDemoProfile, loadHeader, requireProfile, getUserId } from "./app-shell.js?v=4";
+    import { getUserDocRef } from "./firebase-core.js";
+    import { fetchLatestPrice, fetchPriceHistory } from "./twelve-data.js";
+    import { SAMPLE_PORTFOLIO_TEXT, buildPortfolioPayloadFromText } from "./portfolio-import.js";
+
+    const TWELVE_DATA_API_KEY = "cafcb85292914a0bb0c151feaabd15da"; // Keep in sync with other pages
+    const API_CLASS_IDS = new Set(["default-stocks", "default-etfs"]);
+    const PORTFOLIO_CACHE_KEY = getPortfolioCacheKey();
+    const FIRESTORE_TIMEOUT_MS = 2500;
+    const PRICE_HISTORY_EMBED_SRC = "price%20history.html?embed=1&v=2";
+
+    loadHeader().catch((err) => console.error("Failed to load header:", err));
+
+    // --- APP LOGIC ---
+
+    const els = {
+      exportExcelBtn: document.querySelector("[data-export-excel]"),
+      sampleBtn: document.querySelector("[data-sample]"),
+      importBtn: document.querySelector("[data-import]"),
+      importInput: document.querySelector("[data-import-input]"),
+      clearBtn: document.querySelector("[data-clear]"),
+      status: document.querySelector("[data-status]"),
+      counts: document.querySelector("[data-counts]"),
+      priceHistoryToggle: document.querySelector("[data-price-history-toggle]"),
+      priceHistoryPanel: document.querySelector("[data-price-history-panel]"),
+      priceHistoryFrame: document.querySelector("[data-price-history-frame]"),
+    };
+
+    const getUserDoc = () => {
+      const profile = requireProfile();
+      if (!profile) return null;
+      if (isDemoProfile(profile)) return null;
+      return getUserDocRef(getUserId());
+    };
+
+    const promiseWithTimeout = (promise, timeoutMs = FIRESTORE_TIMEOUT_MS) =>
+      new Promise((resolve, reject) => {
+        const timeoutId = window.setTimeout(() => {
+          reject(new Error(`Timed out after ${timeoutMs}ms`));
+        }, timeoutMs);
+        Promise.resolve(promise)
+          .then((value) => {
+            window.clearTimeout(timeoutId);
+            resolve(value);
+          })
+          .catch((error) => {
+            window.clearTimeout(timeoutId);
+            reject(error);
+          });
+      });
+
+    const normalizePortfolioPayload = (data = {}) => ({
+      assetClasses: Array.isArray(data?.assetClasses) ? data.assetClasses : [],
+      investments: Array.isArray(data?.investments) ? data.investments : [],
+      priceHistory: Array.isArray(data?.priceHistory) ? data.priceHistory : [],
+      totalShares: Number(data?.totalShares) || 0,
+    });
+
+    const hasPortfolioData = (data = {}) =>
+      Boolean(
+        (Array.isArray(data?.investments) && data.investments.length) ||
+        (Array.isArray(data?.priceHistory) && data.priceHistory.length) ||
+        (Array.isArray(data?.assetClasses) && data.assetClasses.length)
+      );
+
+    const readCachedData = () => {
+      try {
+        const raw = localStorage.getItem(PORTFOLIO_CACHE_KEY);
+        if (!raw) return normalizePortfolioPayload();
+        return normalizePortfolioPayload(JSON.parse(raw));
+      } catch (error) {
+        console.error("Failed to read portfolio cache", error);
+        return normalizePortfolioPayload();
+      }
+    };
+
+    const writeCachedData = (payload = {}) => {
+      const normalized = normalizePortfolioPayload(payload);
+      localStorage.setItem(PORTFOLIO_CACHE_KEY, JSON.stringify(normalized));
+      return normalized;
+    };
+
+    const flashStatus = (text) => {
+      if (!els.status) return;
+      // Update text with a timestamp in a clean format
+      els.status.textContent = `${text} (${new Date().toLocaleTimeString()})`;
+      // Add a quick visual flash
+      els.status.style.backgroundColor = "#eff6ff";
+      setTimeout(() => els.status.style.backgroundColor = "#f9fafb", 300);
+    };
+
+    const formatCounts = (data = {}) => {
+      const ac = Array.isArray(data.assetClasses) ? data.assetClasses.length : 0;
+      const inv = Array.isArray(data.investments) ? data.investments.length : 0;
+      const points = (data.priceHistory || []).reduce((sum, ph) => sum + (ph.history?.length || 0), 0);
+      return `${ac} Asset Classes • ${inv} Holdings • ${points} Data Points`;
+    };
+
+    const getEarliestTransactionDate = (inv) => {
+      if (!inv || !Array.isArray(inv.transactions)) return "";
+      const dates = inv.transactions
+        .map((t) => t?.date)
+        .filter(Boolean)
+        .map((d) => new Date(d))
+        .filter((d) => !isNaN(d));
+      if (!dates.length) return "";
+      const earliest = new Date(Math.min(...dates));
+      return earliest.toISOString().slice(0, 10);
+    };
+
+    const getApiKey = () => {
+      const token = (TWELVE_DATA_API_KEY || "").trim();
+      if (!token || token.toUpperCase() === "YOUR_TWELVE_DATA_API_KEY") return null;
+      return token;
+    };
+
+    const sampleText = () => {
+      const text = els.importInput?.value || "";
+      return text.trim() ? text : SAMPLE_PORTFOLIO_TEXT;
+    };
+
+    const sampleData = () => buildPortfolioPayloadFromText(sampleText());
+
+    const mergeHistory = (existing = [], incoming = []) => {
+      const merged = new Map();
+      const addPoint = (point) => {
+        const date = String(point?.date || point?.datetime || point?.time || "").trim();
+        const close = Number(point?.close ?? point?.price);
+        if (!date || !Number.isFinite(close)) return;
+        merged.set(date, { date, close });
+      };
+      (Array.isArray(existing) ? existing : []).forEach(addPoint);
+      (Array.isArray(incoming) ? incoming : []).forEach(addPoint);
+      return Array.from(merged.values()).sort((a, b) => a.date.localeCompare(b.date));
+    };
+
+    const enrichSampleWithApi = async (payload) => {
+      const token = getApiKey();
+      if (!token) return payload; // silently skip if key missing
+      const assetClassNameById = new Map(payload.assetClasses.map((c) => [c.id, c.name]));
+      const updatedInvestments = payload.investments.map((inv) => ({ ...inv }));
+      const historyByInvestmentId = new Map(
+        (payload.priceHistory || []).map((entry) => [
+          entry?.investmentId,
+          { ...entry, history: Array.isArray(entry?.history) ? [...entry.history] : [] },
+        ])
+      );
+      await Promise.all(updatedInvestments.map(async (inv) => {
+        if (!API_CLASS_IDS.has(inv.assetClassId)) return;
+        const startDate = getEarliestTransactionDate(inv);
+        const symbol = inv.ticker || inv.name;
+        if (!startDate || !symbol) return;
+        const series = await fetchPriceHistory({ apiKey: token, symbol, startDateIso: startDate });
+        const existingEntry =
+          historyByInvestmentId.get(inv.id) ||
+          {
+            investmentId: inv.id,
+            investmentName: inv.name,
+            assetClassName: assetClassNameById.get(inv.assetClassId) || "",
+            history: [],
+          };
+        if (series.length) {
+          const last = series[series.length - 1];
+          inv.price = Number(last.close) || inv.price;
+          historyByInvestmentId.set(inv.id, {
+            ...existingEntry,
+            investmentName: inv.name,
+            assetClassName: assetClassNameById.get(inv.assetClassId) || "",
+            history: mergeHistory(existingEntry.history, series),
+          });
+          return;
+        }
+
+        const latest = await fetchLatestPrice({ apiKey: token, symbol });
+        if (Number.isFinite(latest)) {
+          inv.price = latest;
+          historyByInvestmentId.set(inv.id, {
+            ...existingEntry,
+            investmentName: inv.name,
+            assetClassName: assetClassNameById.get(inv.assetClassId) || "",
+            history: mergeHistory(existingEntry.history, [{ date: new Date().toISOString().slice(0, 10), close: latest }]),
+          });
+        }
+      }));
+      return { ...payload, investments: updatedInvestments, priceHistory: Array.from(historyByInvestmentId.values()) };
+    };
+
+    const fetchData = async () => {
+      const cached = readCachedData();
+      const userDoc = getUserDoc();
+      if (!userDoc) return cached;
+      try {
+        const snap = await promiseWithTimeout(getDoc(userDoc), FIRESTORE_TIMEOUT_MS);
+        const remote = normalizePortfolioPayload(snap.exists() ? snap.data() || {} : {});
+        if (hasPortfolioData(remote) || !hasPortfolioData(cached)) {
+          writeCachedData(remote);
+          return remote;
+        }
+      } catch (error) {
+        console.error("Failed to read portfolio data from Firestore", error);
+      }
+      return cached;
+    };
+
+    const saveData = async (payload) => {
+      const normalized = writeCachedData(payload);
+      const userDoc = getUserDoc();
+      if (!userDoc) return { persisted: false, data: normalized };
+      try {
+        await promiseWithTimeout(setDoc(userDoc, normalized, { merge: true }), FIRESTORE_TIMEOUT_MS);
+        return { persisted: true, data: normalized };
+      } catch (error) {
+        console.error("Failed to write portfolio data to Firestore", error);
+        return { persisted: false, data: normalized };
+      }
+    };
+
+    const exportCsv = (data) => {
+      const rows = [["type","id","name","assetClassId","purchaseDate","price","shares","assetClassName","history"]];
+      (data.assetClasses || []).forEach((c) => rows.push(["assetClass", c.id, c.name, "", "", "", "", "", ""]));
+      (data.investments || []).forEach((inv) => rows.push([
+        "investment", inv.id, inv.name, inv.assetClassId, inv.purchaseDate || "", inv.price ?? "", inv.shares ?? "", "", ""
+      ]));
+      (data.priceHistory || []).forEach((ph) => rows.push([
+        "priceHistory", ph.investmentId || "", ph.investmentName || "", "", "", "", "", ph.assetClassName || "", JSON.stringify(ph.history || [])
+      ]));
+    };
+
+    const exportExcel = (data) => {
+      try {
+        const rows = [["type","id","name","assetClassId","purchaseDate","price","shares","assetClassName","history"]];
+        (data.assetClasses || []).forEach((c) => rows.push(["assetClass", c.id, c.name, "", "", "", "", "", ""]));
+        (data.investments || []).forEach((inv) => rows.push([
+          "investment", inv.id, inv.name, inv.assetClassId, inv.purchaseDate || "", inv.price ?? "", inv.shares ?? "", "", ""
+        ]));
+        (data.priceHistory || []).forEach((ph) => rows.push([
+          "priceHistory", ph.investmentId || "", ph.investmentName || "", "", "", "", "", ph.assetClassName || "", JSON.stringify(ph.history || [])
+        ]));
+
+        const esc = (val) => String(val ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const rowXml = rows
+          .map((r) => `<Row>${r.map((c) => `<Cell><Data ss:Type="String">${esc(c)}</Data></Cell>`).join("")}</Row>`)
+          .join("");
+        const workbook = `
+          <?xml version="1.0"?>
+          <?mso-application progid="Excel.Sheet"?>
+          <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+            xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:x="urn:schemas-microsoft-com:office:excel"
+            xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+            <Worksheet ss:Name="Portfolio">
+              <Table>${rowXml}</Table>
+            </Worksheet>
+          </Workbook>
+        `.trim();
+
+        // Use the SpreadsheetML extension (.xml) to match the content type and avoid Excel's mismatch warning
+        const blob = new Blob([`\ufeff${workbook}`], { type: "application/vnd.ms-excel;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `portfolio-export-${new Date().toISOString().slice(0,10)}.xml`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+          a.remove();
+        }, 100);
+      } catch (err) {
+        console.error("Excel export failed", err);
+        flashStatus("Excel download failed.", "danger");
+      }
+    };
+
+    const clearAll = async () => {
+      if (!confirm("This will permanently delete all portfolio data. Continue?")) return;
+      flashStatus("Clearing database...");
+      const result = await saveData({ assetClasses: [], investments: [], priceHistory: [], totalShares: 0 });
+      if (els.counts) els.counts.textContent = formatCounts(result.data || {});
+      flashStatus(result.persisted ? "All data cleared." : "All data cleared locally. Cloud sync pending.");
+    };
+
+    const loadSampleDataHandler = async () => {
+      if (!confirm("Load curated sample holdings? This will overwrite your current data.")) return;
+      flashStatus("Loading sample data...");
+      if (els.importInput && !els.importInput.value.trim()) els.importInput.value = SAMPLE_PORTFOLIO_TEXT;
+      let sample;
+      try {
+        sample = sampleData();
+      } catch (error) {
+        console.error("Sample portfolio text parse failed", error);
+        flashStatus(error?.message || "Could not parse sample data text.");
+        return;
+      }
+      const initialSave = await saveData(sample);
+      if (els.counts) els.counts.textContent = formatCounts(sample);
+      flashStatus(initialSave.persisted ? "Sample data loaded. Fetching live prices..." : "Sample data saved locally. Fetching live prices...");
+      sample = await enrichSampleWithApi(sample);
+      const enrichedSave = await saveData(sample);
+      if (els.counts) els.counts.textContent = formatCounts(sample);
+      flashStatus(enrichedSave.persisted ? "Sample data refreshed with latest prices." : "Sample data refreshed locally. Cloud sync pending.");
+    };
+
+    const importTextDataHandler = async () => {
+      const raw = els.importInput?.value || "";
+      if (!raw.trim()) {
+        flashStatus("Paste portfolio text before importing.");
+        return;
+      }
+      if (!confirm("Import this portfolio text and overwrite your current data?")) return;
+      let payload;
+      try {
+        payload = buildPortfolioPayloadFromText(raw);
+      } catch (error) {
+        console.error("Portfolio text parse failed", error);
+        flashStatus(error?.message || "Could not parse portfolio text.");
+        return;
+      }
+      flashStatus("Importing text data...");
+      const initialSave = await saveData(payload);
+      if (els.counts) els.counts.textContent = formatCounts(payload);
+      flashStatus(initialSave.persisted ? "Text data imported. Fetching live prices..." : "Text data saved locally. Fetching live prices...");
+      const enriched = await enrichSampleWithApi(payload);
+      const enrichedSave = await saveData(enriched);
+      if (els.counts) els.counts.textContent = formatCounts(enriched);
+      flashStatus(enrichedSave.persisted ? "Text data refreshed with latest prices." : "Text data refreshed locally. Cloud sync pending.");
+    };
+
+    const setPriceHistoryOpen = (isOpen) => {
+      if (!els.priceHistoryPanel || !els.priceHistoryToggle || !els.priceHistoryFrame) return;
+      els.priceHistoryPanel.hidden = !isOpen;
+      els.priceHistoryToggle.textContent = isOpen ? "Hide Price History" : "Show Price History";
+      els.priceHistoryToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      if (isOpen && !els.priceHistoryFrame.getAttribute("src")) {
+        els.priceHistoryFrame.setAttribute("src", PRICE_HISTORY_EMBED_SRC);
+      }
+    };
+
+    window.addEventListener("message", (event) => {
+      if (!els.priceHistoryFrame || event.source !== els.priceHistoryFrame.contentWindow) return;
+      if (event.data?.type !== "price-history-embed-height") return;
+      const nextHeight = Math.max(520, Number(event.data.height) || 0);
+      els.priceHistoryFrame.style.height = `${nextHeight}px`;
+    });
+
+    const init = async () => {
+      const cached = readCachedData();
+      if (els.counts) els.counts.textContent = formatCounts(cached || {});
+      if (els.importInput) els.importInput.value = SAMPLE_PORTFOLIO_TEXT;
+
+      els.sampleBtn?.addEventListener("click", loadSampleDataHandler);
+      els.importBtn?.addEventListener("click", importTextDataHandler);
+      els.priceHistoryToggle?.addEventListener("click", () => {
+        setPriceHistoryOpen(Boolean(els.priceHistoryPanel?.hidden));
+      });
+      els.exportExcelBtn?.addEventListener("click", async () => {
+        const current = hasPortfolioData(readCachedData()) ? readCachedData() : (await fetchData()) || {};
+        exportExcel(current);
+      });
+      els.clearBtn?.addEventListener("click", clearAll);
+
+      flashStatus(hasPortfolioData(cached) ? "Loaded local portfolio cache." : "Checking cloud data...");
+      const data = await fetchData();
+      if (els.counts) els.counts.textContent = formatCounts(data || {});
+      flashStatus(hasPortfolioData(data) ? "Ready." : "Ready. No portfolio data found.");
+    };
+
+    init();
+  </script>
+</body>
+</html>
