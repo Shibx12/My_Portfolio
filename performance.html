@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js" crossorigin="anonymous"></script>
 
   <link rel="stylesheet" href="header.css?v=9" />
 
@@ -1122,7 +1122,8 @@
     loadHeader({ skip: isEmbed }).catch((err) => console.error("Failed to load header:", err));
 
     const DAY_MS = 86400000;
-    const TWELVE_DATA_API_KEY = "cafcb85292914a0bb0c151feaabd15da";
+    // Live market data is disabled in the static public build. Use a server-side proxy in production.
+    const TWELVE_DATA_API_KEY = "";
     const QUANT_ANALYSIS_DATA_URL = "./data/quant-analysis.json?v=7";
     const PORTFOLIO_CACHE_KEY = getPortfolioCacheKey();
     const FIRESTORE_TIMEOUT_MS = 2500;
@@ -1489,7 +1490,7 @@
       rafId = requestAnimationFrame(() => {
         rafId = null;
         const height = document.documentElement.scrollHeight;
-        window.parent.postMessage({ type: "performance-embed-height", height }, "*");
+        window.parent.postMessage({ type: "performance-embed-height", height }, window.location.origin);
       });
     };
 

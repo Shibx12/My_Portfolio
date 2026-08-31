@@ -1,4 +1,8 @@
 export const STORAGE_KEYS = {
+  profile: "firebaseProfile",
+};
+
+const LEGACY_STORAGE_KEYS = {
   profile: "googleProfile",
   accessToken: "googleAccessToken",
 };
@@ -9,6 +13,7 @@ export const PORTFOLIO_CACHE_KEYS = {
 };
 
 export const DEMO_PROFILE = {
+  uid: "demo",
   sub: "demo",
   name: "Demo",
   email: "demo@local",
@@ -19,7 +24,7 @@ export const DEMO_PROFILE = {
 export const ROUTES = {
   landing: "index.html",
   login: "login.html",
-  home: "/",
+  home: "index.html",
 };
 
 export const getStoredProfile = () => {
@@ -50,7 +55,8 @@ export const getPortfolioCacheKey = (profile = null) =>
   isDemoProfile(profile) ? PORTFOLIO_CACHE_KEYS.demo : PORTFOLIO_CACHE_KEYS.user;
 
 export const startDemoSession = (portfolioPayload = {}) => {
-  localStorage.removeItem(STORAGE_KEYS.accessToken);
+  localStorage.removeItem(LEGACY_STORAGE_KEYS.profile);
+  localStorage.removeItem(LEGACY_STORAGE_KEYS.accessToken);
   localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(DEMO_PROFILE));
   localStorage.setItem(PORTFOLIO_CACHE_KEYS.demo, JSON.stringify(portfolioPayload));
   return DEMO_PROFILE;
@@ -58,32 +64,25 @@ export const startDemoSession = (portfolioPayload = {}) => {
 
 export const getUserId = () => {
   const profile = getStoredProfile();
-  if (isDemoProfile(profile)) return DEMO_PROFILE.email;
-  return profile?.email ? profile.email.toLowerCase() : "anonymous";
+  if (isDemoProfile(profile)) return DEMO_PROFILE.uid;
+  return profile?.uid || "missing-user-id";
 };
 
 export const clearSession = () => {
   localStorage.removeItem(STORAGE_KEYS.profile);
-  localStorage.removeItem(STORAGE_KEYS.accessToken);
+  localStorage.removeItem(LEGACY_STORAGE_KEYS.profile);
+  localStorage.removeItem(LEGACY_STORAGE_KEYS.accessToken);
 };
-
-const revokeGoogleToken = () =>
-  new Promise((resolve) => {
-    const token = localStorage.getItem(STORAGE_KEYS.accessToken);
-    const revokeFn = window.google?.accounts?.oauth2?.revoke;
-    if (!token || !revokeFn) return resolve();
-    try {
-      revokeFn(token, () => resolve());
-    } catch {
-      resolve();
-    }
-  });
 
 export const signOut = async (redirectTo = ROUTES.login) => {
   try {
-    await revokeGoogleToken();
+    const [{ signOut: firebaseSignOut }, { auth }] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js"),
+      import("./firebase-core.js"),
+    ]);
+    await firebaseSignOut(auth);
   } catch (err) {
-    console.error("Failed to revoke Google token", err);
+    console.error("Failed to end Firebase session", err);
   } finally {
     clearSession();
     if (redirectTo) window.location.replace(redirectTo);

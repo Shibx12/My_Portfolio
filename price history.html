@@ -268,7 +268,8 @@
     import { getUnitLabel, pluralizeUnitLabel } from "./portfolio-model.js";
     import { syncMissingPriceHistory } from "./price-history-sync.js";
     const DAY_MS = 86400000;
-    const TWELVE_DATA_API_KEY = "cafcb85292914a0bb0c151feaabd15da";
+    // Live market data is disabled in the static public build. Use a server-side proxy in production.
+    const TWELVE_DATA_API_KEY = "";
     const isEmbed = new URLSearchParams(window.location.search).has("embed");
     const PORTFOLIO_CACHE_KEY = getPortfolioCacheKey();
     if (isEmbed) {
@@ -293,11 +294,21 @@
     const postEmbedHeight = () => {
       if (!isEmbed) return;
       window.requestAnimationFrame(() => {
-        window.parent?.postMessage({ type: "price-history-embed-height", height: document.documentElement.scrollHeight }, "*");
+        window.parent?.postMessage(
+          { type: "price-history-embed-height", height: document.documentElement.scrollHeight },
+          window.location.origin
+        );
       });
     };
 
     const quantityFmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 4 });
+    const escapeHtml = (value = "") =>
+      String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     const formatQuantity = (value, unitLabel = "share") => {
       if (!Number.isFinite(value)) return "—";
       return `${quantityFmt.format(value)} ${pluralizeUnitLabel(value, unitLabel)}`;
@@ -360,10 +371,10 @@
         .map(
           (r) => `
           <tr>
-            <td>${r.date}</td>
-            <td>${r.investment}</td>
-            <td>${r.asset || "—"}</td>
-            <td>${Number.isFinite(r.shares) ? formatQuantity(r.shares, r.unitLabel) : "—"}</td>
+            <td>${escapeHtml(r.date)}</td>
+            <td>${escapeHtml(r.investment)}</td>
+            <td>${escapeHtml(r.asset || "—")}</td>
+            <td>${escapeHtml(Number.isFinite(r.shares) ? formatQuantity(r.shares, r.unitLabel) : "—")}</td>
             <td>${Number.isFinite(r.close) ? r.close.toFixed(2) : "—"}</td>
           </tr>
         `

@@ -101,14 +101,7 @@ const yahooFetchOptions = (signal) => {
   return { signal, cache: "no-store", headers };
 };
 
-const proxyCandidates = (url) => {
-  if (!isBrowser()) return [url];
-  return [
-    url,
-    `https://corsproxy.io/?${encodeURIComponent(url)}`,
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-  ];
-};
+const proxyCandidates = (url) => [url];
 
 const fetchJson = async (url) => {
   let lastError = null;

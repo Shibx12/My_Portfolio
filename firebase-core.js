@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
 import { getFirestore, doc } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIeWwLmOi6k1fxp72BfQNwNk_Rw_6tGx0",
@@ -14,6 +15,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const db = getFirestore(app);
+export const auth = getAuth(app);
 
 export const getUserDocRef = (userId) =>
-  doc(db, "users", String(userId || "anonymous").toLowerCase());
+  doc(db, "users", String(userId || "missing-user-id"));

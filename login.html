@@ -68,12 +68,10 @@
   <script type="module">
     import { STORAGE_KEYS, PORTFOLIO_CACHE_KEYS, getStoredProfile, startDemoSession } from "./app-shell.js?v=6";
     import { SAMPLE_PORTFOLIO_TEXT, buildPortfolioPayloadFromText } from "./portfolio-import.js";
-    import { syncMissingPriceHistory } from "./price-history-sync.js";
+    import { auth } from "./firebase-core.js";
+    import { GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
 
-    const CLIENT_ID = "274509793824-mpj47noj5326ms94msbbmmha6c70acge.apps.googleusercontent.com";
-    const TWELVE_DATA_API_KEY = "cafcb85292914a0bb0c151feaabd15da";
-    const DEMO_MARKET_DATA_VERSION = 2;
-    const REDIRECT = window.location.origin + window.location.pathname;
+    const DEMO_MARKET_DATA_VERSION = 3;
     
     const ui = {
       btn: document.getElementById('btn'),
@@ -82,19 +80,30 @@
     };
     const showError = (m) => { ui.err.textContent = m; ui.err.style.display = 'block'; };
 
-    const redirectHome = () => window.location.replace("/");
+    const redirectHome = () => window.location.replace("index.html");
 
-    // 1. Success Handler
-    const handleLogin = (token) => {
-      fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${token}` }})
-        .then(r => r.json())
-        .then(user => {
-          if (getStoredProfile()?.demo) localStorage.removeItem(PORTFOLIO_CACHE_KEYS.demo);
-          localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(user));
-          localStorage.setItem(STORAGE_KEYS.accessToken, token);
-          redirectHome(); // Go Home
-        })
-        .catch(() => showError("Login failed"));
+    const toStoredProfile = (user) => ({
+      uid: user.uid,
+      name: user.displayName || user.email || "Investor",
+      email: user.email || "",
+      picture: user.photoURL || "",
+      demo: false,
+    });
+
+    const handleGoogleLogin = async () => {
+      ui.btn.disabled = true;
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const result = await signInWithPopup(auth, provider);
+        if (getStoredProfile()?.demo) localStorage.removeItem(PORTFOLIO_CACHE_KEYS.demo);
+        localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(toStoredProfile(result.user)));
+        redirectHome();
+      } catch (error) {
+        console.error("Firebase Google sign-in failed", error);
+        showError(error?.code === "auth/popup-closed-by-user" ? "Sign-in was canceled." : "Login failed.");
+        ui.btn.disabled = false;
+      }
     };
 
     const buildDemoPayload = async () => {
@@ -115,24 +124,10 @@
       }
 
       if (!payload) payload = buildPortfolioPayloadFromText(SAMPLE_PORTFOLIO_TEXT);
-      try {
-        const syncResult = await syncMissingPriceHistory({
-          apiKey: TWELVE_DATA_API_KEY,
-          investments: payload.investments,
-          priceHistory: payload.priceHistory,
-          assetClasses: payload.assetClasses,
-        });
-        return {
-          ...payload,
-          demoMarketDataVersion: DEMO_MARKET_DATA_VERSION,
-          demoMarketDataSyncedAt: Date.now(),
-          investments: syncResult.investments,
-          priceHistory: syncResult.priceHistory,
-        };
-      } catch (error) {
-        console.error("Demo price sync failed", error);
-        return payload;
-      }
+      return {
+        ...payload,
+        demoMarketDataVersion: DEMO_MARKET_DATA_VERSION,
+      };
     };
 
     const handleDemoLogin = async () => {
@@ -150,26 +145,15 @@
       }
     };
 
-    // 2. Init
-    (function() {
-      // Check for previous session or redirect token
+    (async function init() {
       if (localStorage.getItem(STORAGE_KEYS.profile)) return redirectHome();
       ui.demoBtn.onclick = handleDemoLogin;
-      
-      const hash = new URLSearchParams(window.location.hash.substring(1));
-      if (hash.get("access_token")) return handleLogin(hash.get("access_token"));
-
-      // Load Google SDK lazily
-      const s = document.createElement('script');
-      s.src = 'https://accounts.google.com/gsi/client';
-      s.onload = () => {
-        const client = window.google.accounts.oauth2.initTokenClient({
-          client_id: CLIENT_ID, scope: 'openid email profile', redirect_uri: REDIRECT,
-          callback: (r) => r.access_token ? handleLogin(r.access_token) : showError("Access denied")
-        });
-        ui.btn.onclick = () => client.requestAccessToken();
-      };
-      document.head.append(s);
+      ui.btn.onclick = handleGoogleLogin;
+      await auth.authStateReady();
+      if (auth.currentUser) {
+        localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(toStoredProfile(auth.currentUser)));
+        redirectHome();
+      }
     })();
   </script>
 </body>

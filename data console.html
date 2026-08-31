@@ -277,7 +277,8 @@
     import { fetchLatestPrice, fetchPriceHistory } from "./twelve-data.js";
     import { SAMPLE_PORTFOLIO_TEXT, buildPortfolioPayloadFromText } from "./portfolio-import.js";
 
-    const TWELVE_DATA_API_KEY = "cafcb85292914a0bb0c151feaabd15da"; // Keep in sync with other pages
+    // Live market data is disabled in the static public build. Use a server-side proxy in production.
+    const TWELVE_DATA_API_KEY = "";
     const API_CLASS_IDS = new Set(["default-stocks", "default-etfs"]);
     const PORTFOLIO_CACHE_KEY = getPortfolioCacheKey();
     const FIRESTORE_TIMEOUT_MS = 2500;
@@ -611,6 +612,7 @@
     };
 
     window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
       if (!els.priceHistoryFrame || event.source !== els.priceHistoryFrame.contentWindow) return;
       if (event.data?.type !== "price-history-embed-height") return;
       const nextHeight = Math.max(520, Number(event.data.height) || 0);

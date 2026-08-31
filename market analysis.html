@@ -518,7 +518,8 @@
     const FIRESTORE_TIMEOUT_MS = 5500;
     const DAY_MS = 86400000;
     const QUANT_ANALYSIS_DATA_URL = "data/quant-analysis.json";
-    const GEMINI_API_KEY = "AIzaSyCbJ7FfyzDzdZQb_O90nZqC0AEfSI6umKs";
+    // Gemini is disabled in the static public build. Never place an API key in browser code.
+    const GEMINI_API_KEY = "";
     const GEMINI_MODELS = ["gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-2.5-flash"];
     const AI_HISTORY_FIELD = "aiAnalysisHistory";
     const AI_HISTORY_SEEDED_FIELD = "aiAnalysisSampleHistorySeededAt";
@@ -1784,7 +1785,7 @@ ${Number(cashTotal.toFixed(2))}
       const apiKey = GEMINI_API_KEY.trim();
       const prompt = (els.promptBox?.value || state.prompt || "").trim();
       if (!apiKey) {
-        renderSummary(["Set GEMINI_API_KEY in market analysis.html before running Gemini."]);
+        renderSummary(["Market analysis requires a configured server-side Gemini proxy."]);
         return;
       }
       if (!prompt) return;

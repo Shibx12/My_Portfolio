@@ -53,10 +53,7 @@ export const fetchLatestPrice = async ({ apiKey, symbol }) => {
   const priceUrl = `https://api.twelvedata.com/price?symbol=${encodeURIComponent(sym)}&apikey=${apiKey}`;
   const quoteUrl = `https://api.twelvedata.com/quote?symbol=${encodeURIComponent(sym)}&apikey=${apiKey}`;
   const dayUrl = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&outputsize=1&apikey=${apiKey}`;
-  const urls = [priceUrl, quoteUrl, dayUrl].flatMap((url) => [
-    url,
-    `https://corsproxy.io/?${encodeURIComponent(url)}`,
-  ]);
+  const urls = [priceUrl, quoteUrl, dayUrl];
 
   try {
     const data = await fetchFirstSuccessfulJson(urls);
@@ -88,17 +85,15 @@ export const fetchPriceHistory = async ({ apiKey, symbol, startDateIso, outputSi
       .sort((a, b) => new Date(a.date) - new Date(b.date));
 
   const baseUrl = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&start_date=${encodeURIComponent(startDateIso)}&outputsize=${outputSize}&apikey=${apiKey}`;
-  const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(baseUrl)}`;
   const recentUrl = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(sym)}&interval=1day&outputsize=${recentOutputSize}&apikey=${apiKey}`;
-  const recentProxyUrl = `https://corsproxy.io/?${encodeURIComponent(recentUrl)}`;
 
-  for (const url of [baseUrl, proxyUrl, recentUrl, recentProxyUrl]) {
+  for (const url of [baseUrl, recentUrl]) {
     try {
       const data = await fetchJsonCached(url);
       const parsed = parseHistory(data);
       if (parsed.length) return parsed;
     } catch (error) {
-      console.warn("History fetch attempt failed", url, error);
+      console.warn("History fetch attempt failed", error);
     }
   }
 
@@ -110,10 +105,9 @@ export const fetchSymbolSearch = async ({ apiKey, query, outputSize = 8 }) => {
   if (!apiKey || !sym) return [];
 
   const baseUrl = `https://api.twelvedata.com/symbol_search?symbol=${encodeURIComponent(sym)}&outputsize=${outputSize}&apikey=${apiKey}`;
-  const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(baseUrl)}`;
 
   try {
-    const data = await fetchFirstSuccessfulJson([baseUrl, proxyUrl]);
+    const data = await fetchFirstSuccessfulJson([baseUrl]);
     const list = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
     return list
       .slice(0, outputSize)

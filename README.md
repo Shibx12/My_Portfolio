@@ -24,7 +24,8 @@ The result is an end-to-end research prototype spanning transaction modeling, ma
 ```mermaid
 flowchart LR
     A[Transactions and positions] --> B[Canonical portfolio model]
-    C[Twelve Data daily prices] --> D[Gap-aware history synchronizer]
+    C[Twelve Data daily prices] --> CP[Server-side market-data proxy]
+    CP --> D[Gap-aware history synchronizer]
     D --> B
     B --> E[Transaction-aware performance engine]
     B --> F[Holdings and allocation analytics]
@@ -34,7 +35,8 @@ flowchart LR
     I --> J[Explainable stock ranking]
     J --> F
 
-    B --> K[Gemini + Google Search]
+    B --> KP[Server-side AI proxy]
+    KP --> K[Gemini + Google Search]
     K --> L[Current market-context analysis]
 
     E --> M[Chart.js dashboard]
@@ -70,7 +72,7 @@ where \(V_t\) is end-of-day invested value and \(F_t\) is the net buy/sell cash 
 
 ### Gap-aware market-data synchronization
 
-Daily price history is retrieved from Twelve Data and merged into the local portfolio record. The synchronizer is designed to minimize unnecessary requests and repair incomplete histories:
+The market-data adapter can retrieve daily price history from Twelve Data through a server-side integration and merge it into the local portfolio record. The static public build contains no Twelve Data credential, so live refresh remains disabled until that proxy is configured. The synchronizer is designed to minimize unnecessary requests and repair incomplete histories:
 
 1. Normalize ticker symbols and ISO dates.
 2. Determine the earliest transaction date and last completed business day.
@@ -122,7 +124,7 @@ The UI exposes both the final score and each factor contribution, so a ranking c
 
 ### AI-assisted market context
 
-The Market Analysis module builds a structured prompt from current holdings and available cash, then calls Gemini with Google Search grounding for recent company developments and investor discussion. The model is intentionally separated from the quantitative score: it produces a short-horizon qualitative view and does not issue buy/sell instructions.
+The Market Analysis module builds a structured prompt from current holdings and available cash for a server-side Gemini integration with Google Search grounding. The static public build contains no Gemini credential, and the feature remains disabled until an authenticated proxy is configured. The model is intentionally separated from the quantitative score: it produces a short-horizon qualitative view and does not issue buy/sell instructions.
 
 Reliability mechanisms include:
 
@@ -159,7 +161,7 @@ My_Portfolio/
 
 ### Persistence strategy
 
-Authenticated users are routed to a Firestore document keyed by normalized email. The application maintains a user-scoped `localStorage` cache for responsiveness and offline-tolerant fallback. Demo sessions are isolated under a separate cache key and never write to the authenticated user's record.
+Authenticated users are routed to a Firestore document keyed by their Firebase Authentication UID. The committed Firestore rules require `request.auth.uid` to match that document ID. The application maintains a user-scoped `localStorage` cache for responsiveness and offline-tolerant fallback. Demo sessions are isolated under a separate cache key and never write to the authenticated user's record.
 
 A normalized portfolio payload has three principal collections:
 
@@ -187,7 +189,7 @@ The Data Console can validate and import a compact text representation, load a s
 - A modern browser with ES module support
 - Python 3 **or** another static HTTP server
 - Node.js 18+ only if rebuilding the quantitative artifact
-- Optional service credentials for Google OAuth, Firebase, Twelve Data, and Gemini
+- A Firebase project with Google Authentication enabled if testing authenticated cloud sync
 
 Because the app loads modules and shared HTML fragments with `fetch`, opening `index.html` directly through `file://` is not supported.
 
@@ -199,6 +201,8 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000/login.html`, then choose **Demo** to explore the application without creating an account.
 
+The public source intentionally contains no Gemini or Twelve Data secret. Do not add keys to browser code: privileged integrations require authenticated server-side endpoints. Before enabling cloud sync, deploy `firestore.rules`, restrict the Firebase browser key to the required Firebase APIs and approved origins, and enable Firebase App Check. See [SECURITY.md](SECURITY.md).
+
 ### Rebuild the factor analysis
 
 ```bash
@@ -209,7 +213,7 @@ This command fetches the configured universe, runs the full monthly analysis, re
 
 ## Engineering decisions and trade-offs
 
-- **Static, browser-native architecture.** There is no application server to deploy, but browser-side credentials and third-party CORS behavior require additional hardening for production use.
+- **Static, browser-native architecture.** The core dashboard needs no application server. Integrations that require privileged credentials are intentionally disabled in the public build and must be provided by authenticated server-side proxies.
 - **Local-first with cloud synchronization.** The UI remains usable during transient Firestore failures, at the cost of explicit cache reconciliation logic.
 - **Explainability over model complexity.** Three economically interpretable factors and linear contributions are easier to inspect than an opaque prediction model.
 - **Temporal alignment.** Returns for month \(t\) use factors from month \(t-1\), reducing direct look-ahead leakage. A production research pipeline should additionally model filing availability dates and survivorship bias.
@@ -226,7 +230,7 @@ This is an engineering and research project, not an investment product.
 - The OLS implementation reports conventional standard errors, not heteroskedasticity- or cluster-robust errors.
 - Market-data providers can revise schemas, throttle requests, or return incomplete observations.
 - There is not yet an automated test suite or CI pipeline.
-- Production deployment should move Gemini and market-data requests behind a server-side proxy, restrict Firebase/Google credentials by origin, keep secrets out of source control, and enforce Firestore security rules.
+- Gemini and live market-data requests require server-side proxies before those features can be enabled in a public deployment.
 
 ## Next steps
 

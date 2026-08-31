@@ -809,7 +809,8 @@
 
     loadHeader().catch((err) => console.error("Failed to load header:", err));
 
-    const TWELVE_DATA_API_KEY = "cafcb85292914a0bb0c151feaabd15da"; // TODO: paste your Twelve Data API key here
+    // Live market data is disabled in the static public build. Use a server-side proxy in production.
+    const TWELVE_DATA_API_KEY = "";
 
     const elements = {
       addInvestmentBtn: document.querySelector("[data-add-investment]"),
@@ -909,6 +910,14 @@
     };
 
     const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    const escapeHtml = (value = "") =>
+      String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    const normalizeColor = (value = "") => (/^#[0-9a-f]{6}$/i.test(String(value)) ? String(value) : "");
 
     const formatCurrency = (value) =>
       new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(
@@ -1057,7 +1066,7 @@
           const disabled = cost > 0 && available + 1e-6 < cost;
           if (!disabled) hasSelectable = true;
           const label = `${inv.name || "Cash"} - ${formatCurrency(available)}${disabled ? " (insufficient)" : ""}`;
-          return `<option value="${inv.id}" ${disabled ? "disabled" : ""}>${label}</option>`;
+          return `<option value="${escapeHtml(inv.id)}" ${disabled ? "disabled" : ""}>${escapeHtml(label)}</option>`;
         })
         .join("");
 
@@ -1277,7 +1286,7 @@
         return;
       }
       elements.assetClassSuggestions.innerHTML = matches
-        .map((m) => `<div class="typeahead-item" data-suggestion="${m.name}">${m.name}</div>`)
+        .map((m) => `<div class="typeahead-item" data-suggestion="${escapeHtml(m.name)}">${escapeHtml(m.name)}</div>`)
         .join("");
       elements.assetClassSuggestions.classList.remove("hidden");
     };
@@ -1292,9 +1301,9 @@
       elements.tickerSuggestions.innerHTML = items
         .map(
           (item) => `
-            <div class="typeahead-item" data-ticker="${item.ticker || ""}" data-name="${item.name || ""}">
-              <span>${item.ticker || item.name}</span>
-              <span class="muted">${item.name || item.ticker || ""}</span>
+            <div class="typeahead-item" data-ticker="${escapeHtml(item.ticker || "")}" data-name="${escapeHtml(item.name || "")}">
+              <span>${escapeHtml(item.ticker || item.name)}</span>
+              <span class="muted">${escapeHtml(item.name || item.ticker || "")}</span>
             </div>
           `
         )
@@ -1412,43 +1421,43 @@
                   const invTotal = derived.valueByInvestment.get(inv.id) || 0;
                   const shareLabel = formatSharesLabel(inv);
                   return `
-                    <div class="investment-row" data-investment-id="${inv.id}">
+                    <div class="investment-row" data-investment-id="${escapeHtml(inv.id)}">
                       <p class="investment-line">
-                        <span class="investment-name">${inv.name}</span>
+                        <span class="investment-name">${escapeHtml(inv.name)}</span>
                       </p>
                       <div class="investment-stats">
-                        ${shareLabel ? `<span class="stat-tag stat-tag--shares">${shareLabel}</span>` : ""}
+                        ${shareLabel ? `<span class="stat-tag stat-tag--shares">${escapeHtml(shareLabel)}</span>` : ""}
                         <span class="stat-tag">${formatCurrency(invTotal)}</span>
-                        <button class="btn-ghost" type="button" data-edit-investment="${inv.id}">Edit</button>
+                        <button class="btn-ghost" type="button" data-edit-investment="${escapeHtml(inv.id)}">Edit</button>
                       </div>
                     </div>
                   `;
                 })
                 .join("")
-            : `<div class="empty">No investments yet in ${cls.name}.</div>`;
+            : `<div class="empty">No investments yet in ${escapeHtml(cls.name)}.</div>`;
 
-          const color = cls.color || "";
+          const color = normalizeColor(cls.color);
           const pencilClass = color ? "color-pencil has-color" : "color-pencil";
           const pencilStyle = color ? `style="--pencil-color:${color};"` : "";
           const removeControl = isProtectedClass(cls.id)
             ? `<button class="btn-ghost" type="button" style="width:100%; opacity:0.5; cursor:not-allowed;" disabled>Default class</button>`
-            : `<button class="btn-ghost" type="button" data-remove-class="${cls.id}" style="width:100%">Remove class</button>`;
+            : `<button class="btn-ghost" type="button" data-remove-class="${escapeHtml(cls.id)}" style="width:100%">Remove class</button>`;
 
           return `
-            <article class="asset-card" data-asset-class="${cls.id}">
+            <article class="asset-card" data-asset-class="${escapeHtml(cls.id)}">
               <header class="asset-card__header">
                 <div>
-                  <h3 class="asset-card__title">${cls.name}</h3>
+                  <h3 class="asset-card__title">${escapeHtml(cls.name)}</h3>
                 </div>
                 <div class="asset-card__summary-group">
                   <div class="asset-card__summary">${formatCurrency(total)}</div>
-                  <button class="${pencilClass}" type="button" data-color-btn="${cls.id}" aria-label="Pick color for ${cls.name}" ${pencilStyle}>
+                  <button class="${pencilClass}" type="button" data-color-btn="${escapeHtml(cls.id)}" aria-label="Pick color for ${escapeHtml(cls.name)}" ${pencilStyle}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <path d="M4 21h4l11-11a2.828 2.828 0 1 0-4-4L4 17v4z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
                       <path d="M14 6l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </button>
-                  <input class="color-picker" type="color" value="${color || "#9ca3af"}" data-color-input="${cls.id}" aria-label="Color picker for ${cls.name}" />
+                  <input class="color-picker" type="color" value="${color || "#9ca3af"}" data-color-input="${escapeHtml(cls.id)}" aria-label="Color picker for ${escapeHtml(cls.name)}" />
                 </div>
               </header>
               <div class="investment-list">${investmentList}</div>
@@ -1481,7 +1490,7 @@
       const token = (TWELVE_DATA_API_KEY || "").trim();
       if (!token || token.toUpperCase() === "YOUR_TWELVE_DATA_API_KEY") {
         if (!twelveDataWarned) {
-          flashMessage("Set TWELVE_DATA_API_KEY in portfolio structure.html to enable ticker search.", "danger");
+          flashMessage("Ticker search requires a configured server-side market-data proxy.", "danger");
           twelveDataWarned = true;
         }
         return null;
@@ -2104,11 +2113,11 @@
           const price = formatCurrency(t.price);
           const date = formatDisplayDate(t.date);
           return `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.5rem 0; border-bottom:1px solid rgba(0,0,0,0.05);" data-history-row="${t.id}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.5rem 0; border-bottom:1px solid rgba(0,0,0,0.05);" data-history-row="${escapeHtml(t.id)}">
               <div style="display:flex; flex-direction:column; gap:0.2rem;">
-                <span><strong>${typeLabel}</strong> · ${date} · ${quantity} @ ${price}</span>
+                <span><strong>${escapeHtml(typeLabel)}</strong> · ${escapeHtml(date)} · ${escapeHtml(quantity)} @ ${escapeHtml(price)}</span>
               </div>
-              <button class="btn-ghost" type="button" data-history-edit="${t.id}">Edit</button>
+              <button class="btn-ghost" type="button" data-history-edit="${escapeHtml(t.id)}">Edit</button>
             </div>
           `;
         })
